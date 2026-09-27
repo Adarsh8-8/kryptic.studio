@@ -32,7 +32,7 @@ Implementation language: **TypeScript** (React + GSAP + Lenis + Three.js / R3F s
   - Replace `src/App.css` with an empty file (app-level resets only, all tokens live in tokens.css)
   - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 18.7_
 
-- [ ] 2. Add Syne font to index.html and update page metadata
+- [x] 2. Add Syne font to index.html and update page metadata
   - Open `index.html` and add these three tags inside `<head>` before the title:
     ```html
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -43,14 +43,14 @@ Implementation language: **TypeScript** (React + GSAP + Lenis + Three.js / R3F s
   - Update `<meta name="description">` to describe the studio (or add one if absent)
   - _Requirements: 11.1, 11.3, 11.4, 11.5, 16.6_
 
-- [ ] 3. Create LenisContext
+- [x] 3. Create LenisContext
   - Create `src/context/LenisContext.ts`:
     - Import `createContext`, `useContext` from React and `type Lenis` from `'lenis'`
     - Export `LenisContext = createContext<Lenis | null>(null)`
     - Export `useLenisContext()` function that returns `useContext(LenisContext)`
   - _Requirements: 12.5, 19.4_
 
-- [ ] 4. Create useLenis hook and LenisProvider
+- [x] 4. Create useLenis hook and LenisProvider
   - Create `src/hooks/useLenis.ts`:
     - Import `useEffect`, `useRef`, `type ReactNode` from React
     - Import `Lenis` from `'lenis'`
@@ -74,7 +74,7 @@ Implementation language: **TypeScript** (React + GSAP + Lenis + Three.js / R3F s
       - Return `<LenisContext.Provider value={lenis}>{children}</LenisContext.Provider>`
   - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 19.4_
 
-- [ ] 5. Update main.tsx — register GSAP plugins and import styles
+- [x] 5. Update main.tsx — register GSAP plugins and import styles
   - Open `src/main.tsx` and replace its full contents:
     - Import `StrictMode` from `'react'`, `createRoot` from `'react-dom/client'`
     - Import `gsap` from `'gsap'`, `ScrollTrigger` from `'gsap/ScrollTrigger'`
@@ -89,7 +89,7 @@ Implementation language: **TypeScript** (React + GSAP + Lenis + Three.js / R3F s
 
 ### Phase 2 — Core Components
 
-- [ ] 6. Implement SkipLink component
+- [x] 6. Implement SkipLink component
   - Create `src/components/SkipLink.tsx`:
     - No props interface needed
     - Render `<a href="#main-content" className="skip-link">Skip to main content</a>`
@@ -98,7 +98,7 @@ Implementation language: **TypeScript** (React + GSAP + Lenis + Three.js / R3F s
     - `.skip-link:focus { top: var(--space-2); }`
   - _Requirements: 1.5, 18.6_
 
-- [ ] 7. Implement Navigation component
+- [x] 7. Implement Navigation component
   - Create `src/components/Navigation.tsx`:
     - Define no external props interface (no props)
     - Import `useState`, `useEffect`, `useRef` from React
@@ -129,7 +129,7 @@ Implementation language: **TypeScript** (React + GSAP + Lenis + Three.js / R3F s
     - Desktop: hide toggle, show nav links inline
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 2.11, 17.4, 17.8, 18.8_
 
-- [ ] 8. Rewrite App.tsx with full layout structure
+- [x] 8. Rewrite App.tsx with full layout structure
   - Replace `src/App.tsx` entirely:
     - Import `{ LenisProvider }` from `'./hooks/useLenis'`
     - Import `SkipLink` from `'./components/SkipLink'`
@@ -164,7 +164,7 @@ Implementation language: **TypeScript** (React + GSAP + Lenis + Three.js / R3F s
 
 ### Phase 3 — Data Layer
 
-- [ ] 9. Create all typed data files
+- [x] 9. Create all typed data files
   - Create `src/data/features.ts`:
     - Export `interface Feature { id: string; title: string; description: string }`
     - Export `const features: Feature[]` with 5 items: AI Advertising, Product Films, 3D / CGI, Social Campaigns, Brand Visuals — copy exact strings from design document
@@ -185,7 +185,7 @@ Implementation language: **TypeScript** (React + GSAP + Lenis + Three.js / R3F s
 
 ### Phase 4 — Hooks
 
-- [ ] 10. Implement useReducedMotion hook
+- [x] 10. Implement useReducedMotion hook
   - Create `src/hooks/useReducedMotion.ts`:
     - Import `useEffect`, `useState` from React
     - On module load (outside component): `const mq = typeof window !== 'undefined' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null`
@@ -196,7 +196,7 @@ Implementation language: **TypeScript** (React + GSAP + Lenis + Three.js / R3F s
   - After creating this file, go back to `src/hooks/useLenis.ts` and replace any temporary stub import with the real import
   - _Requirements: 3.10, 4.14, 13.4_
 
-- [ ] 11. Implement useWebGLSupport hook
+- [x] 11. Implement useWebGLSupport hook
   - Create `src/hooks/useWebGLSupport.ts`:
     - Import `useState`, `useEffect` from React
     - Export `useWebGLSupport(): boolean`:
@@ -209,7 +209,7 @@ Implementation language: **TypeScript** (React + GSAP + Lenis + Three.js / R3F s
 
 ### Phase 5 — Hero Section
 
-- [ ] 12. Create sectionReveal animation utility
+- [x] 12. Create sectionReveal animation utility
   - Create `src/animations/sectionReveal.ts`:
     - Import `gsap` from `'gsap'`; import `ScrollTrigger` from `'gsap/ScrollTrigger'`
     - Export `function sectionReveal(headingEl: Element, itemEls: Element[], prefersReduced: boolean): void`:
@@ -221,7 +221,7 @@ Implementation language: **TypeScript** (React + GSAP + Lenis + Three.js / R3F s
     - `export { ScrollTrigger } from 'gsap/ScrollTrigger'`
   - _Requirements: 13.2, 13.3, 13.4_
 
-- [ ] 13. Implement HeroSection
+- [x] 13. Implement HeroSection
   - Replace the stub `src/sections/HeroSection.tsx`:
     - Import `useEffect`, `useRef` from React
     - Import `gsap` from `'gsap'`

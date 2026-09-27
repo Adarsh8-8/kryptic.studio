@@ -1,0 +1,79 @@
+/* ── Design Tokens ───────────────────────────────────────────────────────── */
+/* Single source of truth. No value from this file is duplicated in          */
+/* component files — components reference var(--token-name) only.            */
+
+:root {
+  /* ── Colour ─────────────────────────────────── */
+  /* Near-black background */
+  --color-bg:             hsl(240, 8%, 6%);
+  /* Slightly lighter surface for cards/panels */
+  --color-surface:        hsl(240, 6%, 10%);
+  /* Thin border/divider */
+  --color-border:         hsl(240, 5%, 18%);
+  /* Primary text — near-white, contrast ≥7:1 on --color-bg */
+  --color-text-primary:   hsl(240, 10%, 94%);
+  /* Secondary text — muted, contrast ≥4.5:1 on --color-bg */
+  --color-text-secondary: hsl(240, 6%, 60%);
+  /* Accent — violet/purple family, applied to CTAs, highlights, focus */
+  --color-accent:         hsl(265, 80%, 65%);
+  --color-accent-hover:   hsl(265, 80%, 72%);
+  /* Dark foreground on accent button */
+  --color-accent-fg:      hsl(240, 10%, 98%);
+
+  /* ── Typography families ─────────────────────── */
+  --font-display: 'Syne', system-ui, sans-serif;
+  --font-body:    system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono:    ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  /* ── Font sizes (rem) ────────────────────────── */
+  --font-size-display: 5rem;      /* 80px @ 16px base */
+  --font-size-h1:      3.5rem;    /* 56px */
+  --font-size-h2:      2.25rem;   /* 36px */
+  --font-size-h3:      1.5rem;    /* 24px */
+  --font-size-body:    1rem;      /* 16px */
+  --font-size-small:   0.875rem;  /* 14px */
+  --font-size-label:   0.75rem;   /* 12px */
+
+  /* ── Font weights ────────────────────────────── */
+  --font-weight-display: 700;
+  --font-weight-heading: 600;
+  --font-weight-body:    400;
+  --font-weight-label:   500;
+
+  /* ── Line heights ────────────────────────────── */
+  --line-height-display: 1.0;
+  --line-height-heading: 1.15;
+  --line-height-body:    1.6;
+
+  /* ── Letter spacing ──────────────────────────── */
+  --letter-spacing-display: -0.04em;
+  --letter-spacing-heading: -0.02em;
+  --letter-spacing-label:    0.08em;
+
+  /* ── Spatial scale ───────────────────────────── */
+  --space-1: 0.25rem;   /*   4px */
+  --space-2: 0.5rem;    /*   8px */
+  --space-3: 1rem;      /*  16px */
+  --space-4: 1.5rem;    /*  24px */
+  --space-5: 2.5rem;    /*  40px */
+  --space-6: 4rem;      /*  64px */
+  --space-7: 6rem;      /*  96px */
+  --space-8: 10rem;     /* 160px */
+
+  /* ── Animation durations ─────────────────────── */
+  --duration-fast:     150ms;
+  --duration-standard: 350ms;
+  --duration-slow:     750ms;
+
+  /* ── Easing ──────────────────────────────────── */
+  /* GSAP string equivalents: 'power3.out' ≈ --ease-out, 'power2.inOut' ≈ --ease-inout */
+  --ease-out:   cubic-bezier(0.16, 1, 0.3, 1);   /* snappy deceleration */
+  --ease-inout: cubic-bezier(0.45, 0, 0.55, 1);  /* symmetric ease */
+
+  /* ── Z-index stack ───────────────────────────── */
+  --z-3d-global:      0;  /* full-screen 3D background */
+  --z-spiral-canvas:  1;  /* spiral canvas inside section */
+  --z-spiral-content: 2;  /* feature cards / spiral HTML */
+  --z-content:        5;  /* general page content */
+  --z-navigation:    50;  /* always on top */
+}

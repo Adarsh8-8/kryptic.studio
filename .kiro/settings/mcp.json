@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "spline": {
+      "type": "stdio",
+      "command": "C:\\Users\\Lenovo\\AppData\\Local\\Programs\\Spline\\Spline.exe",
+      "args": [
+        "C:\\Users\\Lenovo\\AppData\\Local\\Programs\\Spline\\resources\\spline-mcp.cjs"
+      ],
+      "env": {
+        "ELECTRON_RUN_AS_NODE": "1"
+      },
+      "disabled": false
+    }
+  }
+}

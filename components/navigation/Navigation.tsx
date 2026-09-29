@@ -39,7 +39,7 @@ export const Navigation: React.FC = () => {
           zIndex: 999,
           display: 'flex',
           alignItems: 'center',
-          backgroundColor: 'rgba(7, 7, 9, 0)',
+          backgroundColor: 'rgba(6, 6, 8, 0)',
           borderBottom: '1px solid rgba(255, 255, 255, 0)',
           transition: 'border-bottom-color 300ms ease, background-color 300ms ease',
         }}
@@ -53,32 +53,36 @@ export const Navigation: React.FC = () => {
             width: '100%',
           }}
         >
-          {/* Logo */}
+          {/* Logo / Studio Mark */}
           <Link
             href="/"
             style={{
-              fontFamily: 'var(--font-display)',
-              fontWeight: 800,
-              fontSize: '1.15rem',
-              letterSpacing: '0.08em',
-              color: 'var(--text-primary)',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.5rem',
+              gap: '0.75rem',
+              color: 'var(--text-primary)',
             }}
             aria-label="Kryptic Studio Home"
           >
             <span
               style={{
-                width: '8px',
-                height: '8px',
-                borderRadius: '50%',
+                width: '6px',
+                height: '6px',
                 backgroundColor: 'var(--accent)',
                 boxShadow: '0 0 10px var(--accent-glow)',
                 display: 'inline-block',
               }}
             />
-            {SITE_CONFIG.name}
+            <span
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontWeight: 800,
+                fontSize: '1.05rem',
+                letterSpacing: '0.14em',
+              }}
+            >
+              {SITE_CONFIG.name}
+            </span>
           </Link>
 
           {/* Desktop Navigation Links */}
@@ -86,7 +90,7 @@ export const Navigation: React.FC = () => {
             style={{
               display: 'none',
               alignItems: 'center',
-              gap: '2.5rem',
+              gap: '3rem',
             }}
             className="desktop-nav"
             aria-label="Main Navigation"
@@ -96,10 +100,13 @@ export const Navigation: React.FC = () => {
                 key={link.label}
                 href={link.href}
                 style={{
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                  letterSpacing: '0.12em',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  letterSpacing: '0.16em',
                   color: 'var(--text-secondary)',
+                  position: 'relative',
+                  padding: '0.25rem 0',
                   transition: 'color 200ms ease',
                 }}
                 onMouseEnter={(e) => {
@@ -114,20 +121,21 @@ export const Navigation: React.FC = () => {
             ))}
           </nav>
 
-          {/* Mobile Menu Toggle */}
+          {/* Mobile Menu Toggle Button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="mobile-nav-toggle"
             aria-expanded={mobileMenuOpen}
-            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             style={{
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'center',
-              gap: '5px',
-              width: '40px',
-              height: '40px',
-              padding: '8px',
+              alignItems: 'flex-end',
+              gap: '6px',
+              width: '44px',
+              height: '44px',
+              padding: '10px 8px',
               cursor: 'pointer',
               zIndex: 1000,
             }}
@@ -135,31 +143,31 @@ export const Navigation: React.FC = () => {
             <span
               style={{
                 display: 'block',
-                width: '24px',
-                height: '2px',
+                width: '26px',
+                height: '1.5px',
                 backgroundColor: 'var(--text-primary)',
                 transition: 'transform 300ms ease',
-                transform: mobileMenuOpen ? 'rotate(45deg) translate(5px, 5px)' : 'none',
+                transform: mobileMenuOpen ? 'rotate(45deg) translate(5px, 6px)' : 'none',
               }}
             />
             <span
               style={{
                 display: 'block',
-                width: '16px',
-                height: '2px',
-                backgroundColor: 'var(--text-primary)',
-                transition: 'opacity 300ms ease',
+                width: '18px',
+                height: '1.5px',
+                backgroundColor: 'var(--accent-light)',
+                transition: 'opacity 250ms ease',
                 opacity: mobileMenuOpen ? 0 : 1,
               }}
             />
             <span
               style={{
                 display: 'block',
-                width: '24px',
-                height: '2px',
+                width: '26px',
+                height: '1.5px',
                 backgroundColor: 'var(--text-primary)',
                 transition: 'transform 300ms ease',
-                transform: mobileMenuOpen ? 'rotate(-45deg) translate(5px, -5px)' : 'none',
+                transform: mobileMenuOpen ? 'rotate(-45deg) translate(5px, -6px)' : 'none',
               }}
             />
           </button>

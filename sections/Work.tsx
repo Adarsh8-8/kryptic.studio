@@ -11,7 +11,7 @@ export const Work: React.FC = () => {
 
   useEffect(() => {
     if (sectionRef.current) {
-      const items = sectionRef.current.querySelectorAll<HTMLElement>('.work-card');
+      const items = sectionRef.current.querySelectorAll<HTMLElement>('.work-reveal-item');
       setupScrollReveal(items);
     }
   }, []);
@@ -24,65 +24,72 @@ export const Work: React.FC = () => {
       ref={sectionRef}
       id="work"
       style={{
-        padding: 'clamp(5rem, 10vw, 9rem) 0',
+        padding: 'clamp(6rem, 11vw, 11rem) 0',
         backgroundColor: 'var(--bg-primary)',
         position: 'relative',
+        borderTop: '1px solid var(--border-subtle)',
       }}
     >
       <div className="container">
-        {/* Header */}
+        {/* Section Header */}
         <div
           style={{
             display: 'flex',
             flexWrap: 'wrap',
             justifyContent: 'space-between',
             alignItems: 'flex-end',
-            marginBottom: 'clamp(3rem, 6vw, 5rem)',
-            gap: '2rem',
+            marginBottom: 'clamp(3.5rem, 7vw, 6.5rem)',
+            gap: '2.5rem',
+            borderBottom: '1px solid var(--border-subtle)',
+            paddingBottom: '2.5rem',
           }}
         >
           <div>
-            <SectionLabel label="Selected Works" number="03" />
+            <SectionLabel label="Selected Works" number="04" />
             <h2
               style={{
-                fontSize: 'clamp(2.5rem, 5vw, 4.5rem)',
+                fontSize: 'clamp(2.75rem, 5.8vw, 5.5rem)',
                 fontWeight: 800,
-                letterSpacing: '-0.03em',
+                letterSpacing: '-0.035em',
+                lineHeight: 0.98,
               }}
             >
               Recent Productions
             </h2>
           </div>
 
-          <p style={{ maxWidth: '40ch', fontSize: '1.05rem', color: 'var(--text-muted)' }}>
-            Each production is an uncompromising fusion of cinematography, algorithmic pipelines,
-            and precise spatial direction.
+          <p
+            style={{
+              maxWidth: '38ch',
+              fontSize: '1.1rem',
+              lineHeight: 1.6,
+              color: 'var(--text-secondary)',
+            }}
+          >
+            Each release represents a bespoke synthesis of cinematic staging, computational
+            aesthetics, and physical-grade lighting.
           </p>
         </div>
 
-        {/* Featured Hero Project */}
+        {/* Featured Dominant Project */}
         <div
-          className="work-card"
+          className="work-reveal-item"
           style={{
-            marginBottom: 'clamp(3rem, 6vw, 5rem)',
+            marginBottom: 'clamp(4rem, 8vw, 7rem)',
             position: 'relative',
-            backgroundColor: 'var(--bg-surface)',
-            border: '1px solid var(--border-subtle)',
-            overflow: 'hidden',
           }}
         >
-          {/* Visual Container */}
+          {/* Monumental Cinematic Image Frame */}
           <div
             style={{
               position: 'relative',
               width: '100%',
               aspectRatio: '16 / 9',
-              maxHeight: '620px',
-              backgroundColor: '#0d0b14',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
+              maxHeight: '660px',
+              backgroundColor: '#0a0a0d',
               overflow: 'hidden',
+              borderRadius: '1px',
+              border: '1px solid var(--border-subtle)',
             }}
           >
             {featured.image ? (
@@ -90,7 +97,7 @@ export const Work: React.FC = () => {
                 src={featured.image}
                 alt={featured.title}
                 fill
-                sizes="(max-width: 1400px) 100vw, 1400px"
+                sizes="(max-width: 1440px) 100vw, 1440px"
                 style={{ objectFit: 'cover' }}
                 loading="lazy"
               />
@@ -99,75 +106,88 @@ export const Work: React.FC = () => {
                 style={{
                   width: '100%',
                   height: '100%',
-                  background: featured.gradient || 'linear-gradient(135deg, #181126 0%, #0d0b14 100%)',
+                  background:
+                    featured.gradient || 'linear-gradient(135deg, #181126 0%, #0a0a0d 100%)',
                 }}
               />
             )}
 
-            {/* Subtle Gradient Scrim */}
+            {/* Cinematic Shadow Scrim */}
             <div
               style={{
                 position: 'absolute',
                 inset: 0,
                 background:
-                  'linear-gradient(to top, rgba(7, 7, 9, 0.9) 0%, rgba(7, 7, 9, 0.2) 50%, rgba(7, 7, 9, 0) 100%)',
+                  'linear-gradient(to top, rgba(6, 6, 8, 0.92) 0%, rgba(6, 6, 8, 0.2) 60%, rgba(6, 6, 8, 0) 100%)',
               }}
             />
 
-            {/* In-picture Badge */}
+            {/* In-Frame Status Marker */}
             <div
               style={{
                 position: 'absolute',
-                top: '1.5rem',
-                left: '1.5rem',
-                fontSize: '0.75rem',
-                fontWeight: 600,
-                letterSpacing: '0.12em',
+                top: '2rem',
+                left: '2rem',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                letterSpacing: '0.16em',
                 textTransform: 'uppercase',
-                padding: '0.35rem 0.75rem',
-                backgroundColor: 'rgba(7, 7, 9, 0.7)',
-                backdropFilter: 'blur(8px)',
-                border: '1px solid var(--border-subtle)',
-                color: 'var(--accent)',
+                padding: '0.4rem 0.85rem',
+                backgroundColor: 'rgba(6, 6, 8, 0.8)',
+                backdropFilter: 'blur(10px)',
+                border: '1px solid var(--border-light)',
+                color: 'var(--accent-light)',
               }}
             >
-              FEATURED PRODUCTION
+              {'// FEATURED FILM • 4K MASTER'}
             </div>
           </div>
 
-          {/* Project Details */}
+          {/* Project Architectural Credit Row */}
           <div
             style={{
-              padding: 'clamp(1.5rem, 3vw, 2.5rem)',
               display: 'flex',
               flexWrap: 'wrap',
               justifyContent: 'space-between',
-              alignItems: 'flex-start',
-              gap: '1.5rem',
+              alignItems: 'baseline',
+              paddingTop: '2rem',
+              borderBottom: '1px solid var(--border-subtle)',
+              paddingBottom: '2rem',
+              gap: '2rem',
             }}
           >
-            <div style={{ maxWidth: '650px' }}>
+            <div style={{ maxWidth: '640px' }}>
               <div
                 style={{
-                  fontSize: '0.85rem',
-                  letterSpacing: '0.1em',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '0.75rem',
+                  letterSpacing: '0.14em',
                   textTransform: 'uppercase',
-                  color: 'var(--accent)',
-                  marginBottom: '0.5rem',
+                  color: 'var(--accent-light)',
+                  marginBottom: '0.65rem',
                 }}
               >
                 {featured.category}
               </div>
               <h3
                 style={{
-                  fontSize: 'clamp(1.75rem, 3vw, 2.5rem)',
-                  fontWeight: 700,
-                  marginBottom: '0.75rem',
+                  fontSize: 'clamp(2.25rem, 3.8vw, 3.75rem)',
+                  fontWeight: 800,
+                  letterSpacing: '-0.03em',
+                  lineHeight: 1.05,
+                  marginBottom: '1rem',
                 }}
               >
                 {featured.title}
               </h3>
-              <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+              <p
+                style={{
+                  fontSize: '1.1rem',
+                  lineHeight: 1.65,
+                  color: 'var(--text-secondary)',
+                }}
+              >
                 {featured.description}
               </p>
             </div>
@@ -176,112 +196,137 @@ export const Work: React.FC = () => {
               style={{
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '0.5rem',
+                gap: '0.65rem',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.75rem',
+                color: 'var(--text-muted)',
+                minWidth: '220px',
                 textAlign: 'right',
-                minWidth: '160px',
               }}
-              className="featured-meta"
+              className="featured-meta-block"
             >
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>FORMAT</div>
-              <div style={{ fontSize: '0.9rem', color: 'var(--text-primary)', fontWeight: 500 }}>
-                {featured.format}
+              <div>
+                <span style={{ color: 'var(--text-dim)' }}>FORMAT: </span>
+                <span style={{ color: 'var(--text-primary)' }}>{featured.format}</span>
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
-                YEAR
+              <div>
+                <span style={{ color: 'var(--text-dim)' }}>YEAR: </span>
+                <span style={{ color: 'var(--text-primary)' }}>{featured.year}</span>
               </div>
-              <div style={{ fontSize: '0.9rem', color: 'var(--text-primary)', fontWeight: 500 }}>
-                {featured.year}
+              <div>
+                <span style={{ color: 'var(--text-dim)' }}>PIPELINE: </span>
+                <span style={{ color: 'var(--accent-light)' }}>HYBRID AI / CGI</span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Secondary Varied Grid */}
+        {/* Secondary Asymmetric Portfolio Grid */}
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-            gap: '2.5rem',
+            gridTemplateColumns: 'repeat(12, 1fr)',
+            gap: 'clamp(2rem, 4vw, 4rem)',
           }}
         >
-          {secondary.map((proj) => (
-            <div
-              key={proj.id}
-              className="work-card"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                border: '1px solid var(--border-subtle)',
-                overflow: 'hidden',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-              }}
-            >
-              {/* Aspect Ratio Box */}
+          {secondary.map((proj, idx) => {
+            const isWide = idx === 0;
+            const colSpan = isWide ? 'span 7' : 'span 5';
+
+            return (
               <div
+                key={proj.id}
+                className="work-reveal-item secondary-work-card"
                 style={{
-                  width: '100%',
-                  aspectRatio: proj.aspect === 'tall' ? '4 / 3' : '16 / 10',
-                  background: proj.gradient || 'linear-gradient(135deg, #140e24 0%, #09080e 100%)',
-                  position: 'relative',
+                  gridColumn: colSpan,
                   display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
+                  flexDirection: 'column',
+                  cursor: 'pointer',
                 }}
               >
+                {/* Visual Ratio Box */}
                 <div
                   style={{
-                    position: 'absolute',
-                    top: '1rem',
-                    right: '1rem',
-                    fontSize: '0.75rem',
-                    color: 'var(--text-muted)',
+                    position: 'relative',
+                    width: '100%',
+                    aspectRatio: isWide ? '16 / 10' : '4 / 5',
+                    background:
+                      proj.gradient || 'linear-gradient(135deg, #140e24 0%, #08080c 100%)',
+                    overflow: 'hidden',
+                    borderRadius: '1px',
+                    border: '1px solid var(--border-subtle)',
+                    marginBottom: '1.75rem',
+                    transition: 'border-color 300ms ease',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = 'var(--border-strong)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = 'var(--border-subtle)';
                   }}
                 >
-                  {proj.year}
+                  <div
+                    style={{
+                      position: 'absolute',
+                      bottom: '1.5rem',
+                      left: '1.5rem',
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '0.7rem',
+                      letterSpacing: '0.14em',
+                      textTransform: 'uppercase',
+                      color: 'var(--text-muted)',
+                    }}
+                  >
+                    PRODUCTION SPEC &bull; {proj.year}
+                  </div>
                 </div>
-              </div>
 
-              {/* Info */}
-              <div style={{ padding: '2rem' }}>
-                <div
-                  style={{
-                    fontSize: '0.75rem',
-                    letterSpacing: '0.12em',
-                    textTransform: 'uppercase',
-                    color: 'var(--accent)',
-                    marginBottom: '0.5rem',
-                  }}
-                >
-                  {proj.category}
+                {/* Metadata */}
+                <div>
+                  <div
+                    style={{
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '0.72rem',
+                      letterSpacing: '0.14em',
+                      textTransform: 'uppercase',
+                      color: 'var(--accent-light)',
+                      marginBottom: '0.45rem',
+                    }}
+                  >
+                    {proj.category}
+                  </div>
+                  <h3
+                    style={{
+                      fontSize: 'clamp(1.5rem, 2.2vw, 2.25rem)',
+                      fontWeight: 700,
+                      letterSpacing: '-0.025em',
+                      marginBottom: '0.75rem',
+                    }}
+                  >
+                    {proj.title}
+                  </h3>
+                  <p
+                    style={{
+                      fontSize: '0.95rem',
+                      lineHeight: 1.6,
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    {proj.description}
+                  </p>
                 </div>
-                <h3
-                  style={{
-                    fontSize: '1.5rem',
-                    fontWeight: 700,
-                    marginBottom: '0.75rem',
-                  }}
-                >
-                  {proj.title}
-                </h3>
-                <p
-                  style={{
-                    fontSize: '0.95rem',
-                    lineHeight: 1.6,
-                    color: 'var(--text-secondary)',
-                  }}
-                >
-                  {proj.description}
-                </p>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
       <style jsx>{`
-        @media (max-width: 600px) {
-          .featured-meta {
+        @media (max-width: 900px) {
+          .secondary-work-card {
+            grid-column: span 12 !important;
+          }
+          .featured-meta-block {
             text-align: left !important;
           }
         }

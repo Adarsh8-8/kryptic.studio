@@ -21,13 +21,12 @@ export const Hero: React.FC = () => {
     }
   };
 
-  const capabilities = [
-    'Cinematic Advertisements',
-    'AI-Powered Advertising',
-    'Product Films',
-    'CGI / 3D Visuals',
-    'Social Campaigns',
-    'Brand Visuals',
+  const disciplines = [
+    { num: '01', title: 'Cinematic Commercials' },
+    { num: '02', title: 'AI-Native Pipelines' },
+    { num: '03', title: 'Product Launch Films' },
+    { num: '04', title: 'CGI & Spatial 3D' },
+    { num: '05', title: 'Brand Motion Systems' },
   ];
 
   return (
@@ -39,164 +38,239 @@ export const Hero: React.FC = () => {
         minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'center',
-        paddingTop: 'var(--header-height)',
-        paddingBottom: '4rem',
+        justifyContent: 'space-between',
+        paddingTop: 'calc(var(--header-height) + 2.5rem)',
+        paddingBottom: '3rem',
         overflow: 'hidden',
+        borderBottom: '1px solid var(--border-subtle)',
       }}
     >
       <div className="container" style={{ width: '100%' }}>
-        {/* Studio Eyebrow */}
-        <div data-hero-reveal style={{ marginBottom: '1.5rem' }}>
-          <span
+        {/* Editorial Top Metadata Header */}
+        <div
+          data-hero-reveal
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '1rem',
+            paddingBottom: '2.5rem',
+            borderBottom: '1px solid var(--border-subtle)',
+            marginBottom: 'clamp(3rem, 6vw, 5.5rem)',
+          }}
+        >
+          <div
             style={{
-              fontSize: '0.85rem',
-              fontWeight: 600,
-              letterSpacing: '0.22em',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.72rem',
+              letterSpacing: '0.18em',
               textTransform: 'uppercase',
-              color: 'var(--accent)',
-              display: 'inline-flex',
+              color: 'var(--accent-light)',
+              display: 'flex',
               alignItems: 'center',
-              gap: '0.75rem',
+              gap: '0.65rem',
             }}
           >
             <span
               style={{
                 width: '6px',
                 height: '6px',
-                borderRadius: '50%',
                 backgroundColor: 'var(--accent)',
-                boxShadow: '0 0 12px var(--accent-glow)',
+                boxShadow: '0 0 10px var(--accent-glow)',
+                display: 'inline-block',
               }}
             />
-            KRYPTIC.STUDIO — CREATIVE PRODUCTION
-          </span>
+            <span>COMMERCIAL PRODUCTION &bull; EDITORIAL 2025</span>
+          </div>
+
+          <div
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.72rem',
+              letterSpacing: '0.14em',
+              textTransform: 'uppercase',
+              color: 'var(--text-muted)',
+            }}
+          >
+            GLOBAL COMMISSIONS &bull; NYC / LON / TYO
+          </div>
         </div>
 
-        {/* Hero Title */}
-        <h1
-          data-hero-reveal
-          style={{
-            fontSize: 'clamp(2.75rem, 6.5vw, 6.75rem)',
-            fontWeight: 800,
-            lineHeight: 1.02,
-            letterSpacing: '-0.035em',
-            maxWidth: '18ch',
-            marginBottom: '2.5rem',
-          }}
-        >
-          Advertising Built for the Modern World.
-        </h1>
+        {/* Monumental Hero Headline */}
+        <div data-hero-reveal style={{ marginBottom: 'clamp(3rem, 6vw, 5.5rem)' }}>
+          <h1
+            style={{
+              fontSize: 'clamp(3rem, 7.8vw, 8.25rem)',
+              fontWeight: 800,
+              lineHeight: 0.96,
+              letterSpacing: '-0.04em',
+              maxWidth: '16ch',
+              color: 'var(--text-primary)',
+            }}
+          >
+            Advertising Built for the Modern World.
+          </h1>
+        </div>
 
-        {/* Narrative & Capabilities Breakdown */}
+        {/* Studio Statement & Action Grid */}
         <div
           data-hero-reveal
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: '2.5rem',
+            gridTemplateColumns: 'repeat(12, 1fr)',
+            gap: 'clamp(2rem, 4vw, 4rem)',
             alignItems: 'start',
-            maxWidth: '1100px',
-            marginBottom: '3.5rem',
+            borderTop: '1px solid var(--border-subtle)',
+            paddingTop: '2.5rem',
           }}
         >
-          <p
-            style={{
-              fontSize: 'clamp(1.1rem, 1.35vw, 1.4rem)',
-              color: 'var(--text-secondary)',
-              lineHeight: 1.6,
-            }}
-          >
-            We operate at the convergence of high-concept cinema, cutting-edge AI pipelines, and
-            sculptural 3D rendering. Creating commercial narratives that capture culture and endure.
-          </p>
-
+          {/* Narrative Pitch */}
           <div
             style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: '0.625rem',
+              gridColumn: 'span 6',
             }}
+            className="hero-narrative-col"
           >
-            {capabilities.map((item) => (
-              <span
-                key={item}
-                style={{
-                  fontSize: '0.75rem',
-                  fontWeight: 600,
-                  letterSpacing: '0.06em',
-                  textTransform: 'uppercase',
-                  padding: '0.45rem 0.85rem',
-                  backgroundColor: 'rgba(255, 255, 255, 0.03)',
-                  border: '1px solid var(--border-subtle)',
-                  borderRadius: '2px',
-                  color: 'var(--text-muted)',
-                }}
-              >
-                {item}
-              </span>
-            ))}
+            <p
+              style={{
+                fontSize: 'clamp(1.15rem, 1.4vw, 1.45rem)',
+                lineHeight: 1.65,
+                color: 'var(--text-secondary)',
+                marginBottom: '2.5rem',
+                maxWidth: '48ch',
+              }}
+            >
+              We operate at the convergence of classical cinematic craft, bespoke neural
+              synthesis, and architectural 3D. Directing commercial narratives that capture
+              culture and elevate brand perception.
+            </p>
+
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '1.5rem',
+                flexWrap: 'wrap',
+              }}
+            >
+              <MagneticButton onClick={handleScrollToContact} variant="primary">
+                Talk to Our Team
+              </MagneticButton>
+
+              <MagneticButton href="#experience" variant="secondary">
+                View Signature Reel
+              </MagneticButton>
+            </div>
+          </div>
+
+          {/* Disciplines Index */}
+          <div
+            style={{
+              gridColumn: '7 / span 6',
+            }}
+            className="hero-disciplines-col"
+          >
+            <div
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.72rem',
+                letterSpacing: '0.16em',
+                textTransform: 'uppercase',
+                color: 'var(--text-muted)',
+                marginBottom: '1.25rem',
+              }}
+            >
+              {'// PRODUCTION DISCIPLINES'}
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              {disciplines.map((d) => (
+                <div
+                  key={d.num}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'baseline',
+                    gap: '1.25rem',
+                    padding: '0.75rem 0',
+                    borderBottom: '1px solid var(--border-subtle)',
+                  }}
+                >
+                  <span
+                    style={{
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '0.75rem',
+                      fontWeight: 700,
+                      color: 'var(--accent)',
+                    }}
+                  >
+                    {d.num}
+                  </span>
+                  <span
+                    style={{
+                      fontSize: '0.95rem',
+                      fontWeight: 600,
+                      letterSpacing: '-0.01em',
+                      color: 'var(--text-primary)',
+                    }}
+                  >
+                    {d.title}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
+      </div>
 
-        {/* Action Controls */}
+      {/* Bottom Editorial Coordinates Bar */}
+      <div className="container" style={{ width: '100%', marginTop: '3rem' }}>
         <div
           data-hero-reveal
           style={{
             display: 'flex',
+            justifyContent: 'space-between',
             alignItems: 'center',
-            gap: '1.25rem',
-            flexWrap: 'wrap',
+            paddingTop: '1.5rem',
+            borderTop: '1px solid var(--border-subtle)',
+            fontFamily: 'var(--font-mono)',
+            fontSize: '0.7rem',
+            letterSpacing: '0.14em',
+            textTransform: 'uppercase',
+            color: 'var(--text-muted)',
           }}
         >
-          <MagneticButton onClick={handleScrollToContact} variant="primary">
-            Talk to Our Team
-          </MagneticButton>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <span
+              style={{
+                width: '6px',
+                height: '6px',
+                borderRadius: '50%',
+                backgroundColor: '#10b981', // Studio active indicator
+                display: 'inline-block',
+              }}
+            />
+            <span>STUDIO STATUS: ACTIVE FOR COMMISSIONS</span>
+          </div>
 
-          <MagneticButton href="#experience" variant="secondary">
-            Explore Reel
-          </MagneticButton>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <span>SCROLL TO ENTER REEL</span>
+            <span>&darr;</span>
+          </div>
         </div>
       </div>
 
-      {/* Subtle Scroll Cue */}
-      <div
-        data-hero-reveal
-        style={{
-          position: 'absolute',
-          bottom: '2rem',
-          left: 'var(--container-padding)',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '0.75rem',
-          fontSize: '0.75rem',
-          letterSpacing: '0.16em',
-          textTransform: 'uppercase',
-          color: 'var(--text-muted)',
-        }}
-      >
-        <div
-          style={{
-            width: '1px',
-            height: '24px',
-            backgroundColor: 'var(--border-subtle)',
-            position: 'relative',
-            overflow: 'hidden',
-          }}
-        >
-          <div
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              width: '100%',
-              height: '50%',
-              backgroundColor: 'var(--accent)',
-            }}
-          />
-        </div>
-        <span>SCROLL TO DISCOVER</span>
-      </div>
+      <style jsx>{`
+        @media (max-width: 900px) {
+          .hero-narrative-col {
+            grid-column: span 12 !important;
+          }
+          .hero-disciplines-col {
+            grid-column: span 12 !important;
+            margin-top: 1.5rem;
+          }
+        }
+      `}</style>
     </section>
   );
 };

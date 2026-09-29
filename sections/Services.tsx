@@ -20,21 +20,23 @@ export const Services: React.FC = () => {
       ref={sectionRef}
       id="services"
       style={{
-        padding: 'clamp(5rem, 10vw, 9rem) 0',
+        padding: 'clamp(6rem, 11vw, 11rem) 0',
         backgroundColor: 'var(--bg-primary)',
         position: 'relative',
+        borderTop: '1px solid var(--border-subtle)',
       }}
     >
       <div className="container">
         {/* Section Header */}
-        <div style={{ marginBottom: 'clamp(3rem, 6vw, 5rem)' }}>
-          <SectionLabel label="Core Capabilities" number="02" />
+        <div style={{ marginBottom: 'clamp(3.5rem, 7vw, 6.5rem)' }}>
+          <SectionLabel label="Editorial Capabilities" number="03" />
           <h2
             style={{
-              fontSize: 'clamp(2.5rem, 5vw, 4.5rem)',
+              fontSize: 'clamp(2.75rem, 5.8vw, 5.5rem)',
               fontWeight: 800,
-              letterSpacing: '-0.03em',
-              maxWidth: '20ch',
+              letterSpacing: '-0.035em',
+              lineHeight: 0.98,
+              maxWidth: '18ch',
             }}
           >
             Engineering What Cannot Be Ignored.
@@ -44,7 +46,7 @@ export const Services: React.FC = () => {
         {/* Editorial Horizontal List */}
         <div
           style={{
-            borderTop: '1px solid var(--border-subtle)',
+            borderTop: '1px solid var(--border-strong)',
           }}
         >
           {SERVICES_DATA.map((service) => (
@@ -53,13 +55,14 @@ export const Services: React.FC = () => {
               className="editorial-service-item"
               style={{
                 borderBottom: '1px solid var(--border-subtle)',
-                padding: 'clamp(2.5rem, 4vw, 3.5rem) 0',
-                transition: 'background-color 300ms ease, padding-left 300ms cubic-bezier(0.16, 1, 0.3, 1)',
+                padding: 'clamp(2.75rem, 4.5vw, 4.25rem) 0',
+                transition:
+                  'background-color 300ms ease, padding-left 350ms cubic-bezier(0.16, 1, 0.3, 1)',
                 cursor: 'default',
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.015)';
-                e.currentTarget.style.paddingLeft = '1.25rem';
+                e.currentTarget.style.paddingLeft = '1.5rem';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.backgroundColor = 'transparent';
@@ -70,18 +73,18 @@ export const Services: React.FC = () => {
                 style={{
                   display: 'grid',
                   gridTemplateColumns: 'repeat(12, 1fr)',
-                  gap: '1.5rem',
+                  gap: '2rem',
                   alignItems: 'baseline',
                 }}
               >
-                {/* Number */}
+                {/* Large Editorial Number */}
                 <div
                   style={{
                     gridColumn: 'span 2',
-                    fontFamily: 'var(--font-display)',
-                    fontSize: 'clamp(1.5rem, 2.5vw, 2.25rem)',
-                    fontWeight: 800,
-                    color: 'var(--accent)',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: 'clamp(1.5rem, 2.5vw, 2.5rem)',
+                    fontWeight: 700,
+                    color: 'var(--accent-light)',
                   }}
                 >
                   {service.number}
@@ -96,18 +99,20 @@ export const Services: React.FC = () => {
                 >
                   <h3
                     style={{
-                      fontSize: 'clamp(1.75rem, 2.75vw, 2.75rem)',
-                      fontWeight: 700,
-                      letterSpacing: '-0.025em',
-                      marginBottom: '0.5rem',
+                      fontSize: 'clamp(2rem, 3.2vw, 3.25rem)',
+                      fontWeight: 800,
+                      letterSpacing: '-0.03em',
+                      lineHeight: 1.05,
+                      marginBottom: '0.65rem',
                     }}
                   >
                     {service.title}
                   </h3>
                   <div
                     style={{
-                      fontSize: '0.875rem',
-                      letterSpacing: '0.05em',
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '0.75rem',
+                      letterSpacing: '0.12em',
                       color: 'var(--text-muted)',
                       textTransform: 'uppercase',
                     }}
@@ -125,32 +130,44 @@ export const Services: React.FC = () => {
                 >
                   <p
                     style={{
-                      fontSize: '1.05rem',
-                      lineHeight: 1.6,
+                      fontSize: 'clamp(1.05rem, 1.2vw, 1.2rem)',
+                      lineHeight: 1.65,
                       color: 'var(--text-secondary)',
-                      marginBottom: '1.25rem',
+                      marginBottom: '1.75rem',
                     }}
                   >
                     {service.description}
                   </p>
+
                   <div
                     style={{
                       display: 'flex',
                       flexWrap: 'wrap',
-                      gap: '0.5rem',
+                      gap: '0.6rem 1.25rem',
                     }}
                   >
                     {service.capabilities.map((cap) => (
                       <span
                         key={cap}
                         style={{
-                          fontSize: '0.75rem',
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '0.72rem',
                           color: 'var(--text-muted)',
-                          padding: '0.2rem 0.5rem',
-                          border: '1px solid var(--border-subtle)',
-                          borderRadius: '2px',
+                          letterSpacing: '0.06em',
+                          textTransform: 'uppercase',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '0.4rem',
                         }}
                       >
+                        <span
+                          style={{
+                            width: '3px',
+                            height: '3px',
+                            backgroundColor: 'var(--accent)',
+                            display: 'inline-block',
+                          }}
+                        />
                         {cap}
                       </span>
                     ))}
@@ -169,7 +186,7 @@ export const Services: React.FC = () => {
           }
           .service-col-desc {
             grid-column: 3 / span 10 !important;
-            margin-top: 1rem;
+            margin-top: 1.25rem;
           }
         }
         @media (max-width: 600px) {
@@ -178,6 +195,7 @@ export const Services: React.FC = () => {
           }
           .service-col-desc {
             grid-column: span 12 !important;
+            margin-top: 1rem;
           }
         }
       `}</style>

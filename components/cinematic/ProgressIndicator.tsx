@@ -17,37 +17,37 @@ export const ProgressIndicator: React.FC<ProgressIndicatorProps> = ({
       style={{
         display: 'flex',
         alignItems: 'center',
-        gap: '1.5rem',
-        padding: '0.75rem 1.25rem',
-        backgroundColor: 'rgba(15, 15, 19, 0.65)',
-        backdropFilter: 'blur(12px)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: '2px',
+        gap: '1.75rem',
+        padding: '0.85rem 1.5rem',
+        backgroundColor: 'rgba(11, 11, 14, 0.75)',
+        backdropFilter: 'blur(16px)',
+        border: '1px solid var(--border-light)',
+        borderRadius: '1px',
       }}
       aria-label={`Step ${activeIndex + 1} of ${CINEMATIC_FEATURES.length}`}
     >
-      {/* Current Step Readout */}
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.25rem' }}>
+      {/* Step Readout */}
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.35rem' }}>
         <span
           style={{
-            fontFamily: 'var(--font-display)',
+            fontFamily: 'var(--font-mono)',
             fontWeight: 700,
-            fontSize: '1rem',
+            fontSize: '0.95rem',
             color: 'var(--text-primary)',
           }}
         >
           0{activeIndex + 1}
         </span>
-        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
           / 0{CINEMATIC_FEATURES.length}
         </span>
       </div>
 
-      {/* Segmented Line Progress */}
+      {/* Segmented Scrub Track */}
       <div
         style={{
           display: 'flex',
-          gap: '6px',
+          gap: '5px',
           alignItems: 'center',
         }}
       >
@@ -59,30 +59,31 @@ export const ProgressIndicator: React.FC<ProgressIndicatorProps> = ({
             <div
               key={feat.id}
               style={{
-                width: isActive ? '28px' : '12px',
-                height: '3px',
+                width: isActive ? '32px' : '10px',
+                height: '2px',
                 backgroundColor: isActive
-                  ? 'var(--accent)'
+                  ? 'var(--accent-light)'
                   : isPassed
-                  ? 'rgba(255, 255, 255, 0.35)'
+                  ? 'rgba(255, 255, 255, 0.3)'
                   : 'rgba(255, 255, 255, 0.1)',
-                transition: 'all 350ms cubic-bezier(0.16, 1, 0.3, 1)',
-                boxShadow: isActive ? '0 0 8px var(--accent-glow)' : 'none',
+                transition: 'all 300ms cubic-bezier(0.16, 1, 0.3, 1)',
+                boxShadow: isActive ? '0 0 10px var(--accent-glow)' : 'none',
               }}
             />
           );
         })}
       </div>
 
-      {/* Feature Title Preview */}
+      {/* Active Feature Name */}
       <span
         style={{
-          fontSize: '0.75rem',
-          fontWeight: 600,
-          letterSpacing: '0.12em',
+          fontFamily: 'var(--font-mono)',
+          fontSize: '0.72rem',
+          fontWeight: 700,
+          letterSpacing: '0.14em',
           color: 'var(--text-secondary)',
           textTransform: 'uppercase',
-          maxWidth: '140px',
+          maxWidth: '160px',
           whiteSpace: 'nowrap',
           overflow: 'hidden',
           textOverflow: 'ellipsis',

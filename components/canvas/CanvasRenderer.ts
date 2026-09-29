@@ -5,6 +5,18 @@ export interface RenderOptions {
   progress?: number;
 }
 
+interface Point3D {
+  x: number;
+  y: number;
+  z: number;
+}
+
+interface Face3D {
+  indices: number[];
+  baseColor: [number, number, number];
+  roughness: number;
+}
+
 export class CanvasRenderer {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D | null;
@@ -34,7 +46,7 @@ export class CanvasRenderer {
 
     this.ctx.setTransform(1, 0, 0, 1, 0, 0);
     this.ctx.scale(this.dpr, this.dpr);
-    this.lastRenderedIndex = -1; // Invalidate to force re-render on size change
+    this.lastRenderedIndex = -1;
   }
 
   public render(
@@ -48,11 +60,10 @@ export class CanvasRenderer {
     const { width, height, fit = 'contain', progress = 0 } = options;
     const ctx = this.ctx;
 
-    // Clear canvas
     ctx.clearRect(0, 0, width, height);
 
+    // If an actual frame image is loaded from /public/frames/
     if (image && image.complete && image.naturalWidth > 0) {
-      // Draw actual image with aspect ratio preservation
       const imgWidth = image.naturalWidth;
       const imgHeight = image.naturalHeight;
       const imgRatio = imgWidth / imgHeight;
@@ -72,7 +83,6 @@ export class CanvasRenderer {
           offsetX = (width - drawWidth) / 2;
         }
       } else {
-        // 'contain'
         if (canvasRatio > imgRatio) {
           drawWidth = height * imgRatio;
           offsetX = (width - drawWidth) / 2;
@@ -84,100 +94,208 @@ export class CanvasRenderer {
 
       ctx.drawImage(image, offsetX, offsetY, drawWidth, drawHeight);
     } else {
-      // Fallback: Elegant Procedural Cinematic Monolith
-      // If external image sequence is not yet placed in public/frames/,
-      // this renders a stunning cinematic sculpture driven directly by scroll progress
-      this.renderCinematicPlaceholder(ctx, width, height, progress, frameIndex);
+      // Art-directed Cinematic Monolith Fallback
+      // Renders a high-end luxury obsidian sculpture under precision studio lighting
+      this.renderLuxuryStudioMonolith(ctx, width, height, progress);
     }
 
     this.lastRenderedIndex = frameIndex;
   }
 
-  private renderCinematicPlaceholder(
+  /**
+   * Renders an art-directed 3D obsidian sculpture using analytical 3D projection,
+   * depth sorting, diffuse studio lighting, and specular edge reflections.
+   */
+  private renderLuxuryStudioMonolith(
     ctx: CanvasRenderingContext2D,
     width: number,
     height: number,
-    progress: number,
-    frameIndex: number
+    progress: number
   ): void {
     const cx = width / 2;
-    const cy = height / 2;
-    const size = Math.min(width, height) * 0.38;
+    const cy = height * 0.48;
+    const scale = Math.min(width, height) * 0.42;
 
-    // Atmospheric dark gradient backdrop
-    const bgGradient = ctx.createRadialGradient(cx, cy, size * 0.1, cx, cy, size * 1.6);
-    bgGradient.addColorStop(0, 'rgba(168, 85, 247, 0.12)');
-    bgGradient.addColorStop(0.5, 'rgba(120, 40, 200, 0.04)');
-    bgGradient.addColorStop(1, 'rgba(7, 7, 9, 0)');
-    ctx.fillStyle = bgGradient;
+    // Atmospheric Studio Backdrop — Subtle vertical gradient with theatrical spotlight
+    const studioGrad = ctx.createRadialGradient(cx, cy * 0.9, scale * 0.2, cx, cy, scale * 1.8);
+    studioGrad.addColorStop(0, 'rgba(157, 78, 221, 0.08)');
+    studioGrad.addColorStop(0.4, 'rgba(25, 20, 36, 0.04)');
+    studioGrad.addColorStop(1, 'rgba(6, 6, 8, 0)');
+    ctx.fillStyle = studioGrad;
     ctx.fillRect(0, 0, width, height);
 
+    // Floor Contact Shadow
     ctx.save();
-    ctx.translate(cx, cy);
+    const shadowY = cy + scale * 0.72;
+    const shadowGrad = ctx.createRadialGradient(cx, shadowY, 5, cx, shadowY, scale * 0.85);
+    shadowGrad.addColorStop(0, 'rgba(0, 0, 0, 0.85)');
+    shadowGrad.addColorStop(0.5, 'rgba(0, 0, 0, 0.4)');
+    shadowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = shadowGrad;
+    ctx.beginPath();
+    ctx.ellipse(cx, shadowY, scale * 0.75, scale * 0.16, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
 
-    // Continuous scroll rotation angle
-    const angle = progress * Math.PI * 2;
-    ctx.rotate(angle * 0.35);
+    // 3D Geometry: Sculptural Monolith with Beveled Chamfers
+    // Rotation angles tied smoothly to scroll progress
+    const rotY = progress * Math.PI * 2.2 + 0.45;
+    const rotX = Math.sin(progress * Math.PI) * 0.25 - 0.12;
 
-    // Concentric cinematic precision rings
-    const rings = 5;
-    for (let i = 0; i < rings; i++) {
-      const ringRatio = (i + 1) / rings;
-      const r = size * ringRatio;
-      const alpha = 0.15 + (1 - ringRatio) * 0.45;
+    // Monolith Vertices in Local Coordinates
+    const w = 0.52;
+    const h = 1.15;
+    const d = 0.28;
+    const b = 0.12; // Bevel offset
 
+    const rawVertices: Point3D[] = [
+      // Front face inner
+      { x: -w + b, y: -h, z: d },
+      { x: w - b, y: -h, z: d },
+      { x: w - b, y: h, z: d },
+      { x: -w + b, y: h, z: d },
+
+      // Back face inner
+      { x: -w + b, y: -h, z: -d },
+      { x: w - b, y: -h, z: -d },
+      { x: w - b, y: h, z: -d },
+      { x: -w + b, y: h, z: -d },
+
+      // Left bevel vertices
+      { x: -w, y: -h + b, z: 0 },
+      { x: -w, y: h - b, z: 0 },
+
+      // Right bevel vertices
+      { x: w, y: -h + b, z: 0 },
+      { x: w, y: h - b, z: 0 },
+
+      // Top apex jewel
+      { x: 0, y: -h - 0.18, z: 0 },
+    ];
+
+    // Rotate and Project Vertices
+    const cosY = Math.cos(rotY);
+    const sinY = Math.sin(rotY);
+    const cosX = Math.cos(rotX);
+    const sinX = Math.sin(rotX);
+
+    const cameraZ = 3.5;
+    const fov = 1.9;
+
+    const projected = rawVertices.map((v) => {
+      // Rotate around Y
+      let x1 = v.x * cosY + v.z * sinY;
+      let y1 = v.y;
+      let z1 = -v.x * sinY + v.z * cosY;
+
+      // Rotate around X
+      let y2 = y1 * cosX - z1 * sinX;
+      let z2 = y1 * sinX + z1 * cosX;
+
+      const pz = z2 + cameraZ;
+      const px = cx + (x1 / pz) * scale * fov;
+      const py = cy + (y2 / pz) * scale * fov;
+
+      return { x: px, y: py, z: pz, rawX: x1, rawY: y2, rawZ: z2 };
+    });
+
+    // Monolith Faces Definitions
+    const faces: Face3D[] = [
+      { indices: [0, 1, 2, 3], baseColor: [22, 22, 28], roughness: 0.2 },
+      { indices: [5, 4, 7, 6], baseColor: [14, 14, 18], roughness: 0.3 },
+      { indices: [4, 0, 3, 7], baseColor: [18, 17, 24], roughness: 0.25 },
+      { indices: [1, 5, 6, 2], baseColor: [32, 30, 42], roughness: 0.15 },
+      { indices: [0, 4, 8], baseColor: [28, 25, 38], roughness: 0.2 },
+      { indices: [1, 10, 5], baseColor: [42, 38, 56], roughness: 0.1 },
+      { indices: [3, 9, 7], baseColor: [16, 15, 20], roughness: 0.3 },
+      { indices: [2, 6, 11], baseColor: [24, 22, 32], roughness: 0.2 },
+      { indices: [0, 1, 12], baseColor: [55, 48, 72], roughness: 0.08 },
+      { indices: [4, 5, 12], baseColor: [20, 18, 28], roughness: 0.2 },
+    ];
+
+    // Light Vectors in Camera Space
+    // Key light: crisp high studio directional light from top right
+    const lx = 0.58;
+    const ly = -0.72;
+    const lz = 0.38;
+
+    // Rim/Fill light: subtle cool magenta back-edge light
+    const rx = -0.7;
+    const ry = 0.3;
+    const rz = -0.65;
+
+    // Compute Face Depths & Normals, then Sort (Back-to-Front)
+    const renderableFaces = faces
+      .map((face) => {
+        const pts = face.indices.map((i) => projected[i]);
+        const avgZ = pts.reduce((sum, p) => sum + p.z, 0) / pts.length;
+
+        // Normal calculation
+        const p0 = projected[face.indices[0]];
+        const p1 = projected[face.indices[1]];
+        const p2 = projected[face.indices[2]];
+
+        const v1x = p1.rawX - p0.rawX;
+        const v1y = p1.rawY - p0.rawY;
+        const v1z = p1.rawZ - p0.rawZ;
+
+        const v2x = p2.rawX - p0.rawX;
+        const v2y = p2.rawY - p0.rawY;
+        const v2z = p2.rawZ - p0.rawZ;
+
+        let nx = v1y * v2z - v1z * v2y;
+        let ny = v1z * v2x - v1x * v2z;
+        let nz = v1x * v2y - v1y * v2x;
+        const len = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+        nx /= len;
+        ny /= len;
+        nz /= len;
+
+        // Diffuse lighting intensity
+        const diffKey = Math.max(0, nx * lx + ny * ly + nz * lz);
+        const diffRim = Math.max(0, nx * rx + ny * ry + nz * rz);
+
+        // Specular highlight on obsidian surface
+        const spec = Math.pow(diffKey, 16) * (1 - face.roughness) * 1.5;
+
+        return {
+          face,
+          pts,
+          avgZ,
+          diffKey,
+          diffRim,
+          spec,
+          isFrontFacing: nz > -0.15,
+        };
+      })
+      .filter((f) => f.isFrontFacing)
+      .sort((a, b) => b.avgZ - a.avgZ);
+
+    // Draw Shaded 3D Facets
+    renderableFaces.forEach(({ face, pts, diffKey, diffRim, spec }) => {
       ctx.save();
-      ctx.rotate((angle * (i % 2 === 0 ? 0.4 : -0.4)) + (i * Math.PI) / 6);
-
-      // Gradient stroke
-      const strokeGrad = ctx.createLinearGradient(-r, -r, r, r);
-      strokeGrad.addColorStop(0, `rgba(192, 132, 252, ${alpha * 0.8})`);
-      strokeGrad.addColorStop(0.5, `rgba(168, 85, 247, ${alpha * 0.3})`);
-      strokeGrad.addColorStop(1, `rgba(245, 245, 247, ${alpha * 0.1})`);
-
-      ctx.strokeStyle = strokeGrad;
-      ctx.lineWidth = 1.5;
-
-      // Draw multifaceted polygon / aperture ring
-      const points = 6 + i * 2;
       ctx.beginPath();
-      for (let p = 0; p < points; p++) {
-        const theta = (p / points) * Math.PI * 2;
-        const px = Math.cos(theta) * r;
-        const py = Math.sin(theta) * r;
-        if (p === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) {
+        ctx.lineTo(pts[i].x, pts[i].y);
       }
       ctx.closePath();
+
+      // Material color blend
+      const [br, bg, bb] = face.baseColor;
+      const r = Math.min(255, Math.floor(br + diffKey * 95 + diffRim * 45 + spec * 180));
+      const g = Math.min(255, Math.floor(bg + diffKey * 85 + diffRim * 20 + spec * 180));
+      const b = Math.min(255, Math.floor(bb + diffKey * 115 + diffRim * 75 + spec * 220));
+
+      ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+      ctx.fill();
+
+      // Architectural Hairline Bevel Edges
+      ctx.strokeStyle = `rgba(255, 255, 255, ${0.08 + spec * 0.35})`;
+      ctx.lineWidth = 1;
       ctx.stroke();
 
       ctx.restore();
-    }
-
-    // Central Monolith Core
-    const coreGrad = ctx.createLinearGradient(-size * 0.4, -size * 0.4, size * 0.4, size * 0.4);
-    coreGrad.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
-    coreGrad.addColorStop(0.3, 'rgba(192, 132, 252, 0.6)');
-    coreGrad.addColorStop(0.7, 'rgba(147, 51, 234, 0.25)');
-    coreGrad.addColorStop(1, 'rgba(10, 10, 15, 0.8)');
-
-    ctx.save();
-    ctx.rotate(angle * 0.8);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
-    ctx.lineWidth = 1.2;
-    ctx.fillStyle = coreGrad;
-
-    const diamondSize = size * 0.32;
-    ctx.beginPath();
-    ctx.moveTo(0, -diamondSize * 1.3);
-    ctx.lineTo(diamondSize, 0);
-    ctx.lineTo(0, diamondSize * 1.3);
-    ctx.lineTo(-diamondSize, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.restore();
-    ctx.restore();
+    });
   }
 }

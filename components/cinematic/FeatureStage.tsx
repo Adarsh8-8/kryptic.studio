@@ -29,6 +29,7 @@ export const FeatureStage: React.FC<FeatureStageProps> = ({
         alignItems: 'center',
         justifyContent: 'center',
         overflow: 'hidden',
+        backgroundColor: 'var(--bg-primary)',
       }}
     >
       {/* Background Ambience Radial Vignette */}
@@ -38,7 +39,7 @@ export const FeatureStage: React.FC<FeatureStageProps> = ({
           position: 'absolute',
           inset: 0,
           background:
-            'radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.08) 0%, rgba(7, 7, 9, 0) 70%)',
+            'radial-gradient(circle at 50% 50%, rgba(157, 78, 221, 0.09) 0%, rgba(6, 6, 8, 0) 75%)',
           pointerEvents: 'none',
           zIndex: 1,
         }}
@@ -59,8 +60,8 @@ export const FeatureStage: React.FC<FeatureStageProps> = ({
         <div
           style={{
             width: '100%',
-            maxWidth: '1200px',
-            height: '80vh',
+            maxWidth: '1280px',
+            height: '84vh',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -84,7 +85,7 @@ export const FeatureStage: React.FC<FeatureStageProps> = ({
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          paddingTop: 'calc(var(--header-height) + 2rem)',
+          paddingTop: 'calc(var(--header-height) + 2.5rem)',
           paddingBottom: '3rem',
           pointerEvents: 'none',
         }}
@@ -93,25 +94,26 @@ export const FeatureStage: React.FC<FeatureStageProps> = ({
         <div style={{ pointerEvents: 'auto' }}>
           <span
             style={{
-              fontSize: '0.75rem',
-              fontWeight: 600,
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.72rem',
+              fontWeight: 700,
               letterSpacing: '0.2em',
               textTransform: 'uppercase',
-              color: 'var(--text-muted)',
+              color: 'var(--accent-light)',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.5rem',
+              gap: '0.65rem',
             }}
           >
             <span
               style={{
-                width: '4px',
-                height: '4px',
-                borderRadius: '50%',
+                width: '5px',
+                height: '5px',
                 backgroundColor: 'var(--accent)',
+                borderRadius: '1px',
               }}
             />
-            CINEMATIC CAPABILITIES
+            <span>[ 02 // SIGNATURE CAPABILITIES ]</span>
           </span>
         </div>
 
@@ -122,7 +124,7 @@ export const FeatureStage: React.FC<FeatureStageProps> = ({
             position: 'relative',
             width: '100%',
             maxWidth: '560px',
-            minHeight: '340px',
+            minHeight: '360px',
             pointerEvents: 'auto',
           }}
         >
@@ -135,13 +137,15 @@ export const FeatureStage: React.FC<FeatureStageProps> = ({
           ))}
         </div>
 
-        {/* Bottom Status / Progress Indicator */}
+        {/* Bottom Status / Progress Bar */}
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             pointerEvents: 'auto',
+            borderTop: '1px solid var(--border-subtle)',
+            paddingTop: '1.25rem',
           }}
         >
           <ProgressIndicator activeIndex={activeIndex} progress={progress} />
@@ -150,14 +154,18 @@ export const FeatureStage: React.FC<FeatureStageProps> = ({
             style={{
               display: 'none',
               alignItems: 'center',
-              gap: '0.5rem',
-              fontSize: '0.75rem',
-              letterSpacing: '0.12em',
+              gap: '0.65rem',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.72rem',
+              letterSpacing: '0.14em',
+              textTransform: 'uppercase',
               color: 'var(--text-muted)',
             }}
             className="scroll-indicator-text"
           >
-            <span>SCROLL TO SCRUB TIMELINE</span>
+            <span>TIMELINE SCRUB ACTIVE</span>
+            <span>&bull;</span>
+            <span>STOP SCROLL TO FREEZE</span>
           </div>
         </div>
       </div>

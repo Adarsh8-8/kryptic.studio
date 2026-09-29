@@ -8,13 +8,13 @@ export interface SetupCinematicTimelineParams {
 /**
  * Builds a single, strictly reversible GSAP timeline for feature transitions.
  *
- * FORWARD:
- * Current feature: CENTER -> RIGHT (fade out, blur)
- * Incoming feature: LEFT -> CENTER (fade in, settle)
+ * FORWARD SCROLL:
+ * Current feature: CENTER -> RIGHT (x: 75, scale: 0.96, opacity: 0, blur: 6px)
+ * Incoming feature: LEFT -> CENTER (x: -75 -> 0, scale: 0.96 -> 1, opacity: 0 -> 1, blur: 6px -> 0px)
  *
- * BACKWARD (scrubbed reverse):
- * Incoming feature: CENTER -> LEFT (fade out)
- * Current feature: RIGHT -> CENTER (fade in)
+ * BACKWARD SCROLL (Scrubbed reverse):
+ * Incoming feature: CENTER -> LEFT (x: 0 -> -75, opacity: 1 -> 0)
+ * Current feature: RIGHT -> CENTER (x: 75 -> 0, opacity: 0 -> 1)
  */
 export function buildCinematicTimeline({
   featureElements,
@@ -31,6 +31,7 @@ export function buildCinematicTimeline({
     if (i === 0) {
       gsap.set(el, {
         x: 0,
+        scale: 1,
         opacity: 1,
         filter: 'blur(0px)',
         pointerEvents: 'auto',
@@ -38,18 +39,19 @@ export function buildCinematicTimeline({
       });
     } else {
       gsap.set(el, {
-        x: -90, // Positioned on LEFT ready to enter
+        x: -75, // Pre-positioned on LEFT
+        scale: 0.96,
         opacity: 0,
-        filter: 'blur(8px)',
+        filter: 'blur(6px)',
         pointerEvents: 'none',
         visibility: 'hidden',
       });
     }
   });
 
-  // Build sequential transition stages
+  // Balanced duration window per step with generous active rest zones
   const stepDuration = 1.0;
-  const transitionDuration = 0.55;
+  const transitionDuration = 0.48;
 
   for (let i = 0; i < count - 1; i++) {
     const current = featureElements[i];
@@ -60,9 +62,10 @@ export function buildCinematicTimeline({
     tl.to(
       current,
       {
-        x: 90,
+        x: 75,
+        scale: 0.96,
         opacity: 0,
-        filter: 'blur(8px)',
+        filter: 'blur(6px)',
         pointerEvents: 'none',
         duration: transitionDuration,
         onStart: () => {
@@ -83,19 +86,21 @@ export function buildCinematicTimeline({
     tl.fromTo(
       next,
       {
-        x: -90,
+        x: -75,
+        scale: 0.96,
         opacity: 0,
-        filter: 'blur(8px)',
+        filter: 'blur(6px)',
         pointerEvents: 'none',
       },
       {
         x: 0,
+        scale: 1,
         opacity: 1,
         filter: 'blur(0px)',
         pointerEvents: 'auto',
         duration: transitionDuration,
       },
-      startTime + 0.05
+      startTime + 0.04
     );
   }
 
@@ -103,7 +108,6 @@ export function buildCinematicTimeline({
   tl.eventCallback('onUpdate', () => {
     if (onProgress) {
       const p = tl.progress();
-      // Calculate active index based on normalized progress
       const activeIdx = Math.min(count - 1, Math.floor(p * count));
       onProgress(p, activeIdx);
     }

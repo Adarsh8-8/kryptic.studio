@@ -23,44 +23,45 @@ export const FeatureContent: React.FC<FeatureContentProps> = ({
         top: 0,
         left: 0,
         width: '100%',
-        maxWidth: '520px',
-        willChange: 'transform, opacity',
+        maxWidth: '540px',
+        willChange: 'transform, opacity, filter',
         pointerEvents: 'auto',
         ...style,
       }}
     >
-      {/* Index & Subtitle */}
+      {/* Editorial Index Bar */}
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
-          gap: '1rem',
-          marginBottom: '1rem',
+          gap: '1.25rem',
+          marginBottom: '1.25rem',
         }}
       >
         <span
           style={{
-            fontFamily: 'var(--font-display)',
-            fontSize: '1.25rem',
-            fontWeight: 800,
-            color: 'var(--accent)',
+            fontFamily: 'var(--font-mono)',
+            fontSize: '1.15rem',
+            fontWeight: 700,
+            color: 'var(--accent-light)',
             letterSpacing: '0.04em',
           }}
         >
-          {feature.index}
+          [{feature.index}]
         </span>
         <span
           style={{
-            width: '24px',
+            width: '28px',
             height: '1px',
-            backgroundColor: 'var(--border-subtle)',
+            backgroundColor: 'var(--border-light)',
           }}
         />
         <span
           style={{
-            fontSize: '0.8rem',
-            fontWeight: 600,
-            letterSpacing: '0.14em',
+            fontFamily: 'var(--font-mono)',
+            fontSize: '0.75rem',
+            fontWeight: 700,
+            letterSpacing: '0.18em',
             textTransform: 'uppercase',
             color: 'var(--text-muted)',
           }}
@@ -69,57 +70,86 @@ export const FeatureContent: React.FC<FeatureContentProps> = ({
         </span>
       </div>
 
-      {/* Main Title */}
+      {/* Monumental Feature Title */}
       <h2
         style={{
-          fontSize: 'clamp(2rem, 3.5vw, 3.75rem)',
+          fontSize: 'clamp(2.5rem, 4.2vw, 4.25rem)',
           fontWeight: 800,
-          letterSpacing: '-0.03em',
-          lineHeight: 1.05,
-          marginBottom: '1.5rem',
+          letterSpacing: '-0.035em',
+          lineHeight: 0.98,
+          marginBottom: '1.75rem',
           color: 'var(--text-primary)',
         }}
       >
         {feature.title}
       </h2>
 
-      {/* Detailed Description */}
+      {/* Description */}
       <p
         style={{
-          fontSize: 'clamp(1rem, 1.15vw, 1.2rem)',
+          fontSize: 'clamp(1.05rem, 1.25vw, 1.25rem)',
           lineHeight: 1.65,
           color: 'var(--text-secondary)',
-          marginBottom: '2rem',
+          marginBottom: '2.25rem',
         }}
       >
         {feature.description}
       </p>
 
-      {/* Deliverables / Capabilities */}
+      {/* Editorial Capabilities / Deliverables List */}
       <div
         style={{
           display: 'flex',
-          flexWrap: 'wrap',
+          flexDirection: 'column',
           gap: '0.5rem',
+          borderTop: '1px solid var(--border-subtle)',
+          paddingTop: '1.5rem',
         }}
       >
-        {feature.deliverables.map((item) => (
-          <span
-            key={item}
-            style={{
-              fontSize: '0.75rem',
-              fontWeight: 500,
-              letterSpacing: '0.05em',
-              padding: '0.35rem 0.75rem',
-              backgroundColor: 'rgba(255, 255, 255, 0.04)',
-              border: '1px solid var(--border-subtle)',
-              borderRadius: '2px',
-              color: 'var(--text-muted)',
-            }}
-          >
-            {item}
-          </span>
-        ))}
+        <div
+          style={{
+            fontFamily: 'var(--font-mono)',
+            fontSize: '0.7rem',
+            letterSpacing: '0.16em',
+            textTransform: 'uppercase',
+            color: 'var(--text-muted)',
+            marginBottom: '0.25rem',
+          }}
+        >
+          {'// KEY DELIVERABLES'}
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '0.75rem 1.5rem',
+          }}
+        >
+          {feature.deliverables.map((item) => (
+            <div
+              key={item}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                fontFamily: 'var(--font-sans)',
+                fontSize: '0.85rem',
+                fontWeight: 500,
+                color: 'var(--text-primary)',
+              }}
+            >
+              <span
+                style={{
+                  width: '3px',
+                  height: '3px',
+                  backgroundColor: 'var(--accent-light)',
+                  display: 'inline-block',
+                }}
+              />
+              <span>{item}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </article>
   );

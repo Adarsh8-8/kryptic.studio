@@ -17,27 +17,32 @@ export const SectionLabel: React.FC<SectionLabelProps> = ({
       style={{
         display: 'inline-flex',
         alignItems: 'center',
-        gap: '0.75rem',
+        gap: '0.85rem',
+        fontFamily: 'var(--font-mono)',
+        fontSize: '0.725rem',
+        fontWeight: 700,
+        letterSpacing: '0.2em',
         textTransform: 'uppercase',
-        fontSize: '0.75rem',
-        fontWeight: 600,
-        letterSpacing: '0.18em',
-        color: 'var(--accent)',
-        marginBottom: '1.25rem',
+        color: 'var(--accent-light)',
+        marginBottom: '1.75rem',
       }}
     >
       <span
         style={{
-          width: '6px',
-          height: '6px',
-          borderRadius: '50%',
+          width: '5px',
+          height: '5px',
           backgroundColor: 'var(--accent)',
-          display: 'inline-block',
+          borderRadius: '1px',
           boxShadow: '0 0 10px var(--accent-glow)',
+          display: 'inline-block',
         }}
       />
       <span>
-        {number && <span style={{ color: 'var(--text-muted)', marginRight: '0.5rem' }}>{number}</span>}
+        {number && (
+          <span style={{ color: 'var(--text-muted)', marginRight: '0.65rem' }}>
+            [{number}]
+          </span>
+        )}
         {label}
       </span>
     </div>

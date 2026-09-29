@@ -10,161 +10,216 @@ export const Footer: React.FC = () => {
       style={{
         backgroundColor: 'var(--bg-primary)',
         borderTop: '1px solid var(--border-subtle)',
-        padding: '4rem 0 3rem 0',
+        padding: '5rem 0 3.5rem 0',
       }}
     >
       <div className="container">
-        {/* Main Footer Row */}
+        {/* Main Footer Columns */}
         <div
           style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'flex-start',
-            gap: '3rem',
-            marginBottom: '4rem',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(12, 1fr)',
+            gap: 'clamp(2rem, 4vw, 4rem)',
+            marginBottom: '4.5rem',
           }}
         >
-          {/* Brand Column */}
-          <div style={{ maxWidth: '320px' }}>
+          {/* Brand Col */}
+          <div style={{ gridColumn: 'span 5' }} className="footer-col-brand">
             <div
               style={{
                 fontFamily: 'var(--font-display)',
                 fontWeight: 800,
                 fontSize: '1.25rem',
-                letterSpacing: '0.08em',
-                marginBottom: '1rem',
+                letterSpacing: '0.12em',
+                marginBottom: '1.25rem',
                 color: 'var(--text-primary)',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '0.5rem',
+                gap: '0.65rem',
               }}
             >
               <span
                 style={{
                   width: '6px',
                   height: '6px',
-                  borderRadius: '50%',
                   backgroundColor: 'var(--accent)',
-                  boxShadow: '0 0 8px var(--accent-glow)',
+                  boxShadow: '0 0 10px var(--accent-glow)',
+                  display: 'inline-block',
                 }}
               />
               {SITE_CONFIG.name}
             </div>
-            <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
-              {SITE_CONFIG.tagline}. High-end commercial production, cinematic AI, and procedural
-              3D aesthetics.
+            <p
+              style={{
+                fontSize: '0.925rem',
+                color: 'var(--text-muted)',
+                lineHeight: 1.65,
+                maxWidth: '34ch',
+              }}
+            >
+              {SITE_CONFIG.tagline}. High-end commercial production, cinematic neural synthesis, and
+              procedural spatial visual systems.
             </p>
           </div>
 
-          {/* Navigation Links Column */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+          {/* Navigation Links Col */}
+          <div style={{ gridColumn: 'span 2' }} className="footer-col-nav">
             <div
               style={{
-                fontSize: '0.75rem',
-                letterSpacing: '0.14em',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.72rem',
+                letterSpacing: '0.18em',
                 textTransform: 'uppercase',
                 color: 'var(--text-muted)',
-                marginBottom: '0.5rem',
+                marginBottom: '1.25rem',
               }}
             >
-              NAVIGATION
+              {'// INDEX'}
             </div>
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                style={{
-                  fontSize: '0.85rem',
-                  fontWeight: 500,
-                  color: 'var(--text-secondary)',
-                  letterSpacing: '0.05em',
-                  transition: 'color 200ms ease',
-                }}
-              >
-                {link.label}
-              </Link>
-            ))}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              {NAV_LINKS.map((link) => (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  style={{
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '0.75rem',
+                    letterSpacing: '0.1em',
+                    color: 'var(--text-secondary)',
+                    transition: 'color 200ms ease',
+                  }}
+                  onMouseEnter={(e) => {
+                    (e.currentTarget as HTMLElement).style.color = 'var(--text-primary)';
+                  }}
+                  onMouseLeave={(e) => {
+                    (e.currentTarget as HTMLElement).style.color = 'var(--text-secondary)';
+                  }}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
           </div>
 
-          {/* Socials Column */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+          {/* Socials Col */}
+          <div style={{ gridColumn: 'span 2' }} className="footer-col-social">
             <div
               style={{
-                fontSize: '0.75rem',
-                letterSpacing: '0.14em',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.72rem',
+                letterSpacing: '0.18em',
                 textTransform: 'uppercase',
                 color: 'var(--text-muted)',
-                marginBottom: '0.5rem',
+                marginBottom: '1.25rem',
               }}
             >
-              CONNECT
+              {'// NETWORK'}
             </div>
-            {Object.entries(SITE_CONFIG.socials).map(([name, url]) => (
-              <a
-                key={name}
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  fontSize: '0.85rem',
-                  fontWeight: 500,
-                  color: 'var(--text-secondary)',
-                  textTransform: 'capitalize',
-                  transition: 'color 200ms ease',
-                }}
-              >
-                {name}
-              </a>
-            ))}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              {Object.entries(SITE_CONFIG.socials).map(([name, url]) => (
+                <a
+                  key={name}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '0.75rem',
+                    letterSpacing: '0.1em',
+                    color: 'var(--text-secondary)',
+                    textTransform: 'uppercase',
+                    transition: 'color 200ms ease',
+                  }}
+                  onMouseEnter={(e) => {
+                    (e.currentTarget as HTMLElement).style.color = 'var(--text-primary)';
+                  }}
+                  onMouseLeave={(e) => {
+                    (e.currentTarget as HTMLElement).style.color = 'var(--text-secondary)';
+                  }}
+                >
+                  {name}
+                </a>
+              ))}
+            </div>
           </div>
 
-          {/* Direct Email */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+          {/* Studio Direct Col */}
+          <div style={{ gridColumn: 'span 3' }} className="footer-col-direct">
             <div
               style={{
-                fontSize: '0.75rem',
-                letterSpacing: '0.14em',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.72rem',
+                letterSpacing: '0.18em',
                 textTransform: 'uppercase',
                 color: 'var(--text-muted)',
-                marginBottom: '0.5rem',
+                marginBottom: '1.25rem',
               }}
             >
-              STUDIO
+              {'// LOCATIONS'}
             </div>
-            <a
-              href={`mailto:${SITE_CONFIG.contactEmail}`}
+            <div
               style={{
-                fontSize: '0.85rem',
-                fontWeight: 500,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.5rem',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.75rem',
                 color: 'var(--text-secondary)',
               }}
             >
-              {SITE_CONFIG.contactEmail}
-            </a>
+              <div>NEW YORK &bull; SOHO</div>
+              <div>LONDON &bull; SHOREDITCH</div>
+              <div>TOKYO &bull; SHIBUYA</div>
+            </div>
           </div>
         </div>
 
-        {/* Bottom Copyright */}
+        {/* Bottom Colophon Row */}
         <div
           style={{
             borderTop: '1px solid var(--border-subtle)',
-            paddingTop: '2rem',
+            paddingTop: '2.5rem',
             display: 'flex',
             flexWrap: 'wrap',
             justifyContent: 'space-between',
             alignItems: 'center',
-            gap: '1rem',
-            fontSize: '0.75rem',
+            gap: '1.5rem',
+            fontFamily: 'var(--font-mono)',
+            fontSize: '0.72rem',
+            letterSpacing: '0.12em',
+            textTransform: 'uppercase',
             color: 'var(--text-muted)',
           }}
         >
-          <div>
-            &copy; {currentYear} {SITE_CONFIG.name}. All rights reserved.
-          </div>
-          <div>EST. MMXXIV &bull; CREATIVE &amp; PRODUCTION</div>
+          <div>&copy; {currentYear} KRYPTIC.STUDIO &bull; ALL RIGHTS RESERVED</div>
+          <div>ART DIRECTION &amp; CINEMATIC ENGINEERING</div>
         </div>
       </div>
+
+      <style jsx>{`
+        @media (max-width: 900px) {
+          .footer-col-brand {
+            grid-column: span 12 !important;
+            margin-bottom: 2rem;
+          }
+          .footer-col-nav {
+            grid-column: span 4 !important;
+          }
+          .footer-col-social {
+            grid-column: span 4 !important;
+          }
+          .footer-col-direct {
+            grid-column: span 4 !important;
+          }
+        }
+        @media (max-width: 600px) {
+          .footer-col-nav,
+          .footer-col-social,
+          .footer-col-direct {
+            grid-column: span 12 !important;
+          }
+        }
+      `}</style>
     </footer>
   );
 };

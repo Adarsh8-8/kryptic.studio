@@ -1,6 +1,7 @@
 import { createElement, useEffect, useRef, useState, type ReactNode } from 'react'
 import Lenis from 'lenis'
 import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { LenisContext } from '../context/LenisContext'
 import { useReducedMotion } from './useReducedMotion'
 
@@ -15,6 +16,8 @@ export function useLenis(): Lenis | null {
 
     try {
       instance = new Lenis({
+        // GSAP owns the only animation frame loop for Lenis.
+        autoRaf: false,
         lerp: prefersReduced ? 1 : 0.1,
         smoothWheel: !prefersReduced,
       })
@@ -26,15 +29,19 @@ export function useLenis(): Lenis | null {
       })
 
       const onFrame = (time: number) => {
-        instance?.raf(time)
+        // GSAP ticker time is seconds; Lenis expects milliseconds.
+        instance?.raf(time * 1000)
       }
 
+      instance.on('scroll', ScrollTrigger.update)
       gsap.ticker.add(onFrame)
       gsap.ticker.lagSmoothing(0)
+      ScrollTrigger.refresh()
 
       return () => {
         isActive = false
         gsap.ticker.remove(onFrame)
+        instance?.off('scroll', ScrollTrigger.update)
         instance?.destroy()
         lenisRef.current = null
         setLenis(null)

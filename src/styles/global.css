@@ -152,6 +152,83 @@ body {
   background: var(--color-accent-hover);
 }
 
+.feature-card {
+  width: 100%;
+  padding: var(--space-5);
+  background: color-mix(in hsl, var(--color-surface) 68%, transparent);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  backdrop-filter: blur(8px);
+}
+
+.feature-card__title {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-primary);
+  font-family: var(--font-display);
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-heading);
+  letter-spacing: var(--letter-spacing-heading);
+}
+
+.feature-card__description {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+.spiral-experience {
+  position: relative;
+  min-height: 500vh;
+  background: var(--color-bg);
+}
+
+.spiral-experience__canvas {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-spiral-canvas);
+  height: 100svh;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.spiral-experience__content {
+  position: relative;
+  z-index: var(--z-spiral-content);
+  min-height: 500svh;
+  max-width: none;
+  margin: -100svh auto 0;
+  padding: 0;
+  pointer-events: none;
+}
+
+.spiral-experience__template-stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  height: 100svh;
+  padding: var(--space-8) var(--space-5) var(--space-5);
+}
+
+.spiral-experience__heading {
+  position: absolute;
+  top: 15svh;
+  margin: 0 0 var(--space-6);
+  color: var(--color-text-primary);
+  font-family: var(--font-display);
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-heading);
+  letter-spacing: var(--letter-spacing-heading);
+  text-align: center;
+}
+
+.spiral-experience__template-stage .feature-card {
+  position: absolute;
+  width: min(520px, calc(100% - (var(--space-5) * 2)));
+  will-change: opacity, transform;
+}
+
 @media (max-width: 767px) {
   .nav {
     min-height: 64px;
@@ -202,5 +279,24 @@ body {
   .hero__content {
     width: 100%;
     padding: var(--space-6) var(--space-4);
+  }
+
+  .spiral-experience__content {
+    max-width: 100%;
+  }
+
+  .spiral-experience__template-stage {
+    padding-right: var(--space-4);
+    padding-left: var(--space-4);
+  }
+
+  .spiral-experience__template-stage .feature-card {
+    width: calc(100% - (var(--space-4) * 2));
+  }
+}
+
+@media (min-width: 768px) {
+  .spiral-experience__template-stage .feature-card {
+    width: min(70%, 620px);
   }
 }

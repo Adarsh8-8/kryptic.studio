@@ -270,7 +270,7 @@ Implementation language: **TypeScript** (React + GSAP + Lenis + Three.js / R3F s
 
 ### Phase 6 — Spiral Experience
 
-- [ ] 14. Implement FeatureCard component
+- [x] 14. Implement FeatureCard component
   - Create `src/components/FeatureCard.tsx`:
     - Props interface: `{ title: string; description: string; index: number }`
     - Render:
@@ -286,7 +286,7 @@ Implementation language: **TypeScript** (React + GSAP + Lenis + Three.js / R3F s
       - `.feature-card__description { font-size: var(--font-size-body); color: var(--color-text-secondary); line-height: var(--line-height-body); margin: 0; }`
   - _Requirements: 4.7, 4.13, 18.3_
 
-- [ ] 15. Implement SpiralExperienceSection (HTML/CSS shell + FeatureCard reveals)
+- [x] 15. Implement SpiralExperienceSection (HTML/CSS shell + FeatureCard reveals)
   - Replace the stub `src/sections/SpiralExperienceSection.tsx`:
     - Import `lazy`, `Suspense`, `useEffect`, `useRef` from React
     - Import `gsap` from `'gsap'`
@@ -340,7 +340,7 @@ Implementation language: **TypeScript** (React + GSAP + Lenis + Three.js / R3F s
       - Feature cards start at `opacity: 0` in CSS if reduced-motion is not active (GSAP controls reveal); for reduced-motion users CSS sets `opacity: 1`
   - _Requirements: 4.1, 4.2, 4.6, 4.7, 4.8, 4.9, 4.10, 4.11, 4.12, 4.13, 4.14, 4.15, 15.1, 15.2, 15.3, 15.4, 15.5, 15.6, 15.7_
 
-- [ ] 16. Implement SpiralCanvas — R3F scene with scroll-driven rotation
+- [x] 16. Implement SpiralCanvas — R3F scene with scroll-driven rotation
   - Replace the stub `src/three/SpiralCanvas.tsx` with the full implementation:
     - Imports:
       - `useEffect`, `useRef` from React

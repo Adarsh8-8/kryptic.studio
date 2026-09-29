@@ -206,12 +206,12 @@ export const Work: React.FC = () => {
               className="featured-meta-block"
             >
               <div>
-                <span style={{ color: 'var(--text-dim)' }}>FORMAT: </span>
-                <span style={{ color: 'var(--text-primary)' }}>{featured.format}</span>
+                <span style={{ color: 'var(--text-dim)' }}>SERIES: </span>
+                <span style={{ color: 'var(--text-primary)' }}>{featured.specId}</span>
               </div>
               <div>
-                <span style={{ color: 'var(--text-dim)' }}>YEAR: </span>
-                <span style={{ color: 'var(--text-primary)' }}>{featured.year}</span>
+                <span style={{ color: 'var(--text-dim)' }}>FORMAT: </span>
+                <span style={{ color: 'var(--text-primary)' }}>{featured.format}</span>
               </div>
               <div>
                 <span style={{ color: 'var(--text-dim)' }}>PIPELINE: </span>
@@ -277,7 +277,7 @@ export const Work: React.FC = () => {
                       color: 'var(--text-muted)',
                     }}
                   >
-                    PRODUCTION SPEC &bull; {proj.year}
+                    PRODUCTION SPEC &bull; {proj.specId}
                   </div>
                 </div>
 

@@ -155,21 +155,26 @@ export const Footer: React.FC = () => {
                 marginBottom: '1.25rem',
               }}
             >
-              {'// LOCATIONS'}
+              {'// COMMISSIONS'}
             </div>
             <div
               style={{
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '0.5rem',
+                gap: '0.65rem',
                 fontFamily: 'var(--font-mono)',
                 fontSize: '0.75rem',
                 color: 'var(--text-secondary)',
               }}
             >
-              <div>NEW YORK &bull; SOHO</div>
-              <div>LONDON &bull; SHOREDITCH</div>
-              <div>TOKYO &bull; SHIBUYA</div>
+              <div>GLOBAL COMMISSIONS</div>
+              <div>WORLDWIDE PRODUCTION</div>
+              <a
+                href={`mailto:${SITE_CONFIG.contactEmail}`}
+                style={{ color: 'var(--accent-light)', marginTop: '0.25rem' }}
+              >
+                {SITE_CONFIG.contactEmail}
+              </a>
             </div>
           </div>
         </div>

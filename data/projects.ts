@@ -2,7 +2,7 @@ export interface ProjectItem {
   id: string;
   title: string;
   category: string;
-  year: string;
+  specId: string;
   format: string;
   description: string;
   aspect: 'landscape' | 'wide' | 'tall';
@@ -14,13 +14,13 @@ export interface ProjectItem {
 
 export const PROJECTS_DATA: ProjectItem[] = [
   {
-    id: 'chronos-monolith',
-    title: 'Chronos Monolith',
-    category: 'Cinematic Product Film',
-    year: '2025',
-    format: '4K Commercial / AI Integration',
+    id: 'monolith-study',
+    title: 'Monolith / Hardware Study',
+    category: 'Product Film Direction',
+    specId: 'STUDY 01',
+    format: 'Cinematic Film & AI Workflow',
     description:
-      'A study in obsidian, brushed titanium, and controlled light. A multi-channel launch campaign highlighting microscopic precision engineering.',
+      'An exploratory film study in obsidian, brushed metal, and controlled light. Demonstrating macro camera choreography and microscopic surface detail.',
     aspect: 'wide',
     featured: true,
     accentColor: '#9353d3',
@@ -28,37 +28,37 @@ export const PROJECTS_DATA: ProjectItem[] = [
     image: '/images/hero.png',
   },
   {
-    id: 'aether-speculative',
-    title: 'Aether Automotive',
+    id: 'aerodynamics-study',
+    title: 'Aerodynamics & Surface Motion',
     category: '3D / CGI & AI Production',
-    year: '2025',
-    format: 'Concept Film & Brand Visuals',
+    specId: 'STUDY 02',
+    format: 'CGI Motion Study & Visuals',
     description:
-      'Speculative aerodynamics visualized through computational fluid dynamics and custom diffusion-assisted lighting passes.',
+      'Computational fluid motion and neural lighting passes exploring high-speed surface tension, volume, and sculptural aerodynamics.',
     aspect: 'tall',
     accentColor: '#a855f7',
     gradient: 'linear-gradient(135deg, #140e24 0%, #09080e 100%)',
   },
   {
-    id: 'lumina-sound',
-    title: 'Lumina Acoustic Lab',
+    id: 'waveform-study',
+    title: 'Acoustic Waveform Architecture',
     category: 'Brand Visual System',
-    year: '2024',
-    format: 'Motion Identity & Social Suite',
+    specId: 'STUDY 03',
+    format: 'Motion Identity & Social Formats',
     description:
-      'Translating acoustic resonance into procedural visual waveforms across digital platforms and physical gallery installations.',
+      'Translating sonic frequency into procedural visual motion across high-retention digital surfaces and physical brand staging.',
     aspect: 'landscape',
     accentColor: '#8b5cf6',
     gradient: 'linear-gradient(135deg, #161220 0%, #0c0a12 100%)',
   },
   {
-    id: 'strata-orbital',
-    title: 'Strata Fragrance',
-    category: 'Commercial Direction',
-    year: '2024',
-    format: 'Social Campaign & 9:16 Cuts',
+    id: 'macro-study',
+    title: 'Crystalline Macro Direction',
+    category: 'Tactile Commercial Direction',
+    specId: 'STUDY 04',
+    format: 'Social Campaign & 9:16 Formats',
     description:
-      'High-speed tactile macro cinematography exploring raw crystalline minerals, distilled botanicals, and liquid tension.',
+      'High-definition tactile cinematography exploring raw crystalline minerals, liquid viscosity, and dramatic key lighting.',
     aspect: 'landscape',
     accentColor: '#c084fc',
     gradient: 'linear-gradient(135deg, #1f1432 0%, #0e0a16 100%)',

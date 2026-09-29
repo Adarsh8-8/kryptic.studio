@@ -32,6 +32,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="antialiased">
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
         <div className="film-grain" aria-hidden="true" />
         {children}
       </body>

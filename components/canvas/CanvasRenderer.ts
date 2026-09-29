@@ -17,6 +17,23 @@ interface Face3D {
   roughness: number;
 }
 
+/**
+ * FRAME ASSET SPECIFICATION:
+ * 
+ * Desktop frames location: public/frames/desktop/
+ * Mobile frames location:  public/frames/mobile/
+ *
+ * Naming pattern:
+ *   frame-0001.webp
+ *   frame-0002.webp
+ *   ...
+ *   frame-0120.webp
+ *
+ * BEHAVIOR:
+ * When real frame images exist, they are drawn with proper aspect-ratio containment.
+ * When absent, this renderer renders an art-directed studio obsidian monolith
+ * as a temporary placeholder until real production sequence assets are deployed.
+ */
 export class CanvasRenderer {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D | null;

@@ -54,6 +54,32 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
         padding: '6rem 2rem 3rem 2rem',
       }}
     >
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'flex-end',
+          marginBottom: '1rem',
+        }}
+      >
+        <button
+          onClick={onClose}
+          aria-label="Close menu"
+          style={{
+            fontFamily: 'var(--font-mono)',
+            fontSize: '0.75rem',
+            letterSpacing: '0.14em',
+            textTransform: 'uppercase',
+            color: 'var(--text-muted)',
+            padding: '0.5rem 0.75rem',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: '1px',
+            cursor: 'pointer',
+          }}
+        >
+          [ CLOSE &times; ]
+        </button>
+      </div>
+
       <nav aria-label="Mobile Navigation">
         <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '2rem' }}>
           {NAV_LINKS.map((link, index) => (

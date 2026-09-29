@@ -76,6 +76,12 @@ body {
   color: #ffffff;
 }
 
+/* Keyboard Focus States */
+:focus-visible {
+  outline: 2px solid var(--accent-light);
+  outline-offset: 3px;
+}
+
 /* Typography Hierarchy */
 h1, h2, h3, h4, .font-display {
   font-family: var(--font-display);
@@ -170,6 +176,29 @@ html.lenis, html.lenis body {
 
 .lenis.lenis-scrolling iframe {
   pointer-events: none;
+}
+
+/* Accessible Skip Link */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 1.5rem;
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  padding: 0.75rem 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  z-index: 10000;
+  transition: top 200ms ease;
+  border-radius: 1px;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 1.5rem;
 }
 
 /* Reduced Motion Override */

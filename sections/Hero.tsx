@@ -81,7 +81,7 @@ export const Hero: React.FC = () => {
                 display: 'inline-block',
               }}
             />
-            <span>COMMERCIAL PRODUCTION &bull; EDITORIAL 2025</span>
+            <span>COMMERCIAL ADVERTISING &bull; CREATIVE PRODUCTION</span>
           </div>
 
           <div
@@ -93,7 +93,7 @@ export const Hero: React.FC = () => {
               color: 'var(--text-muted)',
             }}
           >
-            GLOBAL COMMISSIONS &bull; NYC / LON / TYO
+            GLOBAL COMMISSIONS &bull; WORLDWIDE
           </div>
         </div>
 

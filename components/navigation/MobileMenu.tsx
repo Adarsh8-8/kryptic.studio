@@ -1,0 +1,111 @@
+'use client';
+
+import React, { useEffect, useRef } from 'react';
+import Link from 'next/link';
+import { NAV_LINKS, SITE_CONFIG } from '@/lib/constants';
+
+interface MobileMenuProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
+  const menuRef = useRef<HTMLDivElement | null>(null);
+
+  // Close menu on Escape key press
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isOpen) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  // Prevent body scroll while menu is open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div
+      ref={menuRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Navigation Menu"
+      style={{
+        position: 'fixed',
+        inset: 0,
+        backgroundColor: 'var(--bg-primary)',
+        zIndex: 998,
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        padding: '6rem 2rem 3rem 2rem',
+      }}
+    >
+      <nav aria-label="Mobile Navigation">
+        <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+          {NAV_LINKS.map((link, index) => (
+            <li key={link.label}>
+              <Link
+                href={link.href}
+                onClick={onClose}
+                style={{
+                  display: 'flex',
+                  alignItems: 'baseline',
+                  gap: '1rem',
+                  fontSize: 'clamp(2rem, 8vw, 3.5rem)',
+                  fontFamily: 'var(--font-display)',
+                  fontWeight: 700,
+                  letterSpacing: '-0.02em',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: '1rem',
+                    fontFamily: 'var(--font-sans)',
+                    fontWeight: 600,
+                    color: 'var(--accent)',
+                  }}
+                >
+                  0{index + 1}
+                </span>
+                <span>{link.label}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div
+        style={{
+          borderTop: '1px solid var(--border-subtle)',
+          paddingTop: '2rem',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '1rem',
+        }}
+      >
+        <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>INQUIRIES</div>
+        <a
+          href={`mailto:${SITE_CONFIG.contactEmail}`}
+          style={{ fontSize: '1.125rem', color: 'var(--text-primary)', fontWeight: 500 }}
+        >
+          {SITE_CONFIG.contactEmail}
+        </a>
+      </div>
+    </div>
+  );
+};

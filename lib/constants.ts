@@ -14,18 +14,19 @@ export const SITE_CONFIG = {
 } as const;
 
 export const CANVAS_CONFIG = {
-  totalFrames: 120,
-  desktopPath: '/frames/desktop',
-  mobilePath: '/frames/mobile',
-  filePrefix: 'frame-',
-  fileExtension: '.webp',
-  padLength: 4,
+  totalFrames: 100,
+  framesPath: '/frames',
+  desktopPath: '/frames',
+  mobilePath: '/frames',
+  filePrefix: 'ezgif-frame-',
+  fileExtension: '.png',
+  padLength: 3,
+  width: 1920,
+  height: 1080,
   aspectRatio: 16 / 9,
-  mobileAspectRatio: 9 / 16,
-  posterDesktop: '/images/hero.png',
-  posterMobile: '/images/hero.png',
-  cacheLimit: 80,
-  chunkSize: 12,
+  posterDesktop: '/frames/ezgif-frame-001.png',
+  cacheLimit: 28,
+  chunkSize: 8,
 } as const;
 
 export const NAV_LINKS = [

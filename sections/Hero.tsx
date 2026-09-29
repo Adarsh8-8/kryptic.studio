@@ -3,10 +3,8 @@
 import React, { useEffect, useRef } from 'react';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 import { animateHeroEntrance } from '@/animations/hero';
-import { HeroCanvas } from '@/components/canvas/HeroCanvas';
 
 export const Hero: React.FC = () => {
-  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const heroRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -32,206 +30,191 @@ export const Hero: React.FC = () => {
   ];
 
   return (
-    <div
-      ref={scrollContainerRef}
-      id="hero-scroll-container"
+    <section
+      ref={heroRef}
+      id="hero"
       style={{
         position: 'relative',
-        height: '400vh',
-        width: '100%',
+        minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        paddingTop: 'calc(var(--header-height) + 2rem)',
+        paddingBottom: '2.5rem',
+        overflow: 'hidden',
         backgroundColor: '#060608',
+        borderBottom: '1px solid var(--border-subtle)',
       }}
     >
-      {/* Sticky Fullscreen Canvas: pinned across the 400vh travel */}
-      <HeroCanvas scrollContainerRef={scrollContainerRef} totalFrames={100} />
-
-      {/* Existing Hero UI: positioned over the initial 100vh of the 400vh section */}
-      <section
-        ref={heroRef}
-        id="hero"
-        style={{
-          position: 'relative',
-          zIndex: 2,
-          minHeight: '100vh',
-          marginTop: '-100vh',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          paddingTop: 'calc(var(--header-height) + 2rem)',
-          paddingBottom: '2.5rem',
-          backgroundColor: 'transparent',
-          borderBottom: '1px solid var(--border-subtle)',
-        }}
-      >
-        <div className="container" style={{ position: 'relative', zIndex: 2, width: '100%' }}>
-          {/* Top Editorial Bar */}
+      <div className="container" style={{ position: 'relative', zIndex: 2, width: '100%' }}>
+        {/* Top Editorial Bar */}
+        <div
+          data-hero-reveal
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '1rem',
+            paddingBottom: '1.75rem',
+            borderBottom: '1px solid var(--border-subtle)',
+            marginBottom: 'clamp(2.5rem, 5vw, 4.5rem)',
+          }}
+        >
+          {/* Small Editorial Badge */}
           <div
-            data-hero-reveal
             style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              justifyContent: 'space-between',
+              display: 'inline-flex',
               alignItems: 'center',
-              gap: '1rem',
-              paddingBottom: '1.75rem',
-              borderBottom: '1px solid var(--border-subtle)',
-              marginBottom: 'clamp(2.5rem, 5vw, 4.5rem)',
+              gap: '0.65rem',
+              padding: '0.4rem 0.95rem',
+              backgroundColor: 'rgba(157, 78, 221, 0.08)',
+              border: '1px solid rgba(157, 78, 221, 0.22)',
+              borderRadius: '2px',
             }}
           >
-            {/* Small Editorial Badge */}
-            <div
+            <span
               style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.65rem',
-                padding: '0.4rem 0.95rem',
-                backgroundColor: 'rgba(157, 78, 221, 0.08)',
-                border: '1px solid rgba(157, 78, 221, 0.22)',
-                borderRadius: '2px',
+                width: '6px',
+                height: '6px',
+                borderRadius: '50%',
+                backgroundColor: 'var(--accent-light)',
+                boxShadow: '0 0 8px var(--accent-glow)',
+                display: 'inline-block',
               }}
-            >
-              <span
-                style={{
-                  width: '6px',
-                  height: '6px',
-                  borderRadius: '50%',
-                  backgroundColor: 'var(--accent-light)',
-                  boxShadow: '0 0 8px var(--accent-glow)',
-                  display: 'inline-block',
-                }}
-              />
-              <span
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.7rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.18em',
-                  textTransform: 'uppercase',
-                  color: 'var(--accent-light)',
-                }}
-              >
-                AI-POWERED ADVERTISING STUDIO
-              </span>
-            </div>
-
-            {/* Right Meta Tag */}
-            <div
+            />
+            <span
               style={{
                 fontFamily: 'var(--font-mono)',
                 fontSize: '0.7rem',
-                letterSpacing: '0.15em',
+                fontWeight: 700,
+                letterSpacing: '0.18em',
                 textTransform: 'uppercase',
-                color: 'var(--text-muted)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.75rem',
+                color: 'var(--accent-light)',
               }}
             >
-              <span>GLOBAL COMMISSIONS</span>
-              <span style={{ color: 'var(--accent-muted)' }}>//</span>
-              <span>WORLDWIDE</span>
+              AI-POWERED ADVERTISING STUDIO
+            </span>
+          </div>
+
+          {/* Right Meta Tag */}
+          <div
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.7rem',
+              letterSpacing: '0.15em',
+              textTransform: 'uppercase',
+              color: 'var(--text-muted)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.75rem',
+            }}
+          >
+            <span>GLOBAL COMMISSIONS</span>
+            <span style={{ color: 'var(--accent-muted)' }}>//</span>
+            <span>WORLDWIDE</span>
+          </div>
+        </div>
+
+        {/* Asymmetric Editorial Hero Content Grid */}
+        <div
+          className="hero-grid"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(12, 1fr)',
+            gap: 'clamp(2rem, 4vw, 4rem)',
+            alignItems: 'start',
+            marginBottom: 'clamp(3rem, 6vw, 5.5rem)',
+          }}
+        >
+          {/* Left Column: Headline, Narrative & CTA */}
+          <div
+            className="hero-left-col"
+            style={{
+              gridColumn: 'span 7',
+            }}
+          >
+            <h1
+              data-hero-reveal
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: 'clamp(2.6rem, 5.2vw, 5.5rem)',
+                fontWeight: 800,
+                lineHeight: 1.02,
+                letterSpacing: '-0.035em',
+                color: 'var(--text-primary)',
+                marginBottom: '1.75rem',
+                maxWidth: '18ch',
+              }}
+            >
+              Advertising Built for the Modern World.
+            </h1>
+
+            <p
+              data-hero-reveal
+              style={{
+                fontSize: 'clamp(1.05rem, 1.3vw, 1.35rem)',
+                lineHeight: 1.65,
+                color: 'var(--text-secondary)',
+                maxWidth: '46ch',
+                marginBottom: '2.5rem',
+              }}
+            >
+              Directing cinematic advertising, AI-powered campaigns, product films, CGI, and brand visuals for modern culture and forward-thinking industry leaders.
+            </p>
+
+            <div
+              data-hero-reveal
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '1.25rem',
+                flexWrap: 'wrap',
+              }}
+            >
+              <MagneticButton onClick={handleScrollToContact} variant="primary">
+                Talk to Our Team
+              </MagneticButton>
+
+              <MagneticButton href="#experience" variant="secondary">
+                View Signature Reel
+              </MagneticButton>
             </div>
           </div>
 
-          {/* Asymmetric Editorial Hero Content Grid */}
+          {/* Right Column: Production Disciplines (Asymmetric Editorial Balance) */}
           <div
-            className="hero-grid"
+            className="hero-right-col"
             style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(12, 1fr)',
-              gap: 'clamp(2rem, 4vw, 4rem)',
-              alignItems: 'start',
-              marginBottom: 'clamp(3rem, 6vw, 5.5rem)',
+              gridColumn: '8 / span 5',
+              paddingLeft: 'clamp(1rem, 2vw, 2.5rem)',
+              borderLeft: '1px solid var(--border-subtle)',
             }}
           >
-            {/* Left Column: Headline, Narrative & CTA */}
             <div
-              className="hero-left-col"
+              data-hero-reveal
               style={{
-                gridColumn: 'span 7',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.7rem',
+                fontWeight: 700,
+                letterSpacing: '0.16em',
+                textTransform: 'uppercase',
+                color: 'var(--accent-light)',
+                marginBottom: '1.5rem',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.5rem',
               }}
             >
-              <h1
-                data-hero-reveal
-                style={{
-                  fontFamily: 'var(--font-display)',
-                  fontSize: 'clamp(2.6rem, 5.2vw, 5.5rem)',
-                  fontWeight: 800,
-                  lineHeight: 1.02,
-                  letterSpacing: '-0.035em',
-                  color: 'var(--text-primary)',
-                  marginBottom: '1.75rem',
-                  maxWidth: '18ch',
-                }}
-              >
-                Advertising Built for the Modern World.
-              </h1>
-
-              <p
-                data-hero-reveal
-                style={{
-                  fontSize: 'clamp(1.05rem, 1.3vw, 1.35rem)',
-                  lineHeight: 1.65,
-                  color: 'var(--text-secondary)',
-                  maxWidth: '46ch',
-                  marginBottom: '2.5rem',
-                }}
-              >
-                Directing cinematic advertising, AI-powered campaigns, product films, CGI, and brand visuals for modern culture and forward-thinking industry leaders.
-              </p>
-
-              <div
-                data-hero-reveal
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '1.25rem',
-                  flexWrap: 'wrap',
-                }}
-              >
-                <MagneticButton onClick={handleScrollToContact} variant="primary">
-                  Talk to Our Team
-                </MagneticButton>
-
-                <MagneticButton href="#experience" variant="secondary">
-                  View Signature Reel
-                </MagneticButton>
-              </div>
+              <span>{'//'}</span>
+              <span>STUDIO CAPABILITIES</span>
             </div>
 
-            {/* Right Column: Production Disciplines (Asymmetric Editorial Balance) */}
-            <div
-              className="hero-right-col"
-              style={{
-                gridColumn: '8 / span 5',
-                paddingLeft: 'clamp(1rem, 2vw, 2.5rem)',
-                borderLeft: '1px solid var(--border-subtle)',
-              }}
-            >
-              <div
-                data-hero-reveal
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.7rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.16em',
-                  textTransform: 'uppercase',
-                  color: 'var(--accent-light)',
-                  marginBottom: '1.5rem',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                }}
-              >
-                <span>{'//'}</span>
-                <span>STUDIO CAPABILITIES</span>
-              </div>
-
-              <div data-hero-reveal style={{ display: 'flex', flexDirection: 'column' }}>
-                {disciplines.map((d) => (
-                  <div
-                    key={d.num}
-                    style={{
+            <div data-hero-reveal style={{ display: 'flex', flexDirection: 'column' }}>
+              {disciplines.map((d) => (
+                <div
+                  key={d.num}
+                  style={{
                     display: 'flex',
                     alignItems: 'baseline',
                     justifyContent: 'space-between',
@@ -424,6 +407,5 @@ export const Hero: React.FC = () => {
         }
       `}</style>
     </section>
-  </div>
   );
 };

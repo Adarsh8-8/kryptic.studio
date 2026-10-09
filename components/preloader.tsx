@@ -14,14 +14,30 @@ const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
 const easeInOutQuad = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
+function checkSessionSeen(): boolean {
+  try {
+    if (typeof window === 'undefined') return false;
+    return sessionStorage.getItem('ks_preloader_seen') === 'true';
+  } catch {
+    return false;
+  }
+}
+
 export default function Preloader() {
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState(checkSessionSeen);
   const overlayRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
+    // If already marked done from initial state, ensure attributes and event are dispatched
+    if (checkSessionSeen()) {
+      document.documentElement.setAttribute('data-preloader', 'done');
+      window.dispatchEvent(new Event('preloader:done'));
+      return;
+    }
+
     const overlay = overlayRef.current;
     const wrap = wrapRef.current;
     const canvas = canvasRef.current;
@@ -50,15 +66,6 @@ export default function Preloader() {
           points.push({ x, y, fromBottom: 1 - (y - (c - R)) / (2 * R) });
         }
       }
-    }
-
-    // Check if user already saw preloader in this browsing session
-    const hasSeenPreloader = typeof window !== 'undefined' && sessionStorage.getItem('ks_preloader_seen') === 'true';
-    if (hasSeenPreloader) {
-      document.documentElement.setAttribute('data-preloader', 'done');
-      window.dispatchEvent(new Event('preloader:done'));
-      setDone(true);
-      return;
     }
 
     const prevOverflow = document.documentElement.style.overflow;
@@ -121,13 +128,20 @@ export default function Preloader() {
       heroImageReady = true;
     });
 
-    // 3. Critical hero videos readiness (verify canplay / enough buffered data)
+    // 3. Critical hero videos readiness check
+    // For videos set to preload="metadata" or "auto", check readyState >= 3 (HAVE_FUTURE_DATA) or buffered ranges > 0.
+    // If video elements have preload="none" and have not initiated loading, we treat them as ready so they don't stall the preloader.
     const checkVideosReady = () => {
       const heroVideoElements = Array.from(document.querySelectorAll<HTMLVideoElement>('#hero video'));
       if (heroVideoElements.length === 0) {
         return true;
       }
-      return heroVideoElements.every((v) => v.readyState >= 2 || v.error !== null);
+      return heroVideoElements.every((v) => {
+        if (v.error !== null) return true;
+        if (v.preload === 'none' && v.readyState === 0 && v.networkState === 0) return true;
+        // If loading was initiated, ensure readyState >= 3 or buffered ranges exist
+        return v.readyState >= 3 || (v.buffered && v.buffered.length > 0 && v.buffered.end(0) > 0);
+      });
     };
 
     const videoCheckInterval = setInterval(() => {
@@ -135,7 +149,7 @@ export default function Preloader() {
         heroVideosReady = true;
         clearInterval(videoCheckInterval);
       }
-    }, 150);
+    }, 100);
 
     const start = performance.now();
     let raf = 0;
@@ -172,7 +186,9 @@ export default function Preloader() {
         timeout = setTimeout(() => {
           document.documentElement.style.overflow = prevOverflow;
           document.documentElement.setAttribute('data-preloader', 'done');
-          sessionStorage.setItem('ks_preloader_seen', 'true');
+          try {
+            sessionStorage.setItem('ks_preloader_seen', 'true');
+          } catch {}
           window.dispatchEvent(new Event('preloader:done'));
           setDone(true);
         }, 600);

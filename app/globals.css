@@ -44,6 +44,11 @@
   --duration-slow: 800ms;
 }
 
+/* Ensure preloader overlay is immediately suppressed before paint when already seen */
+html[data-preloader="done"] .ks-preloader-overlay {
+  display: none !important;
+}
+
 *,
 *::before,
 *::after {

@@ -33,6 +33,19 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                if (sessionStorage.getItem('ks_preloader_seen') === 'true') {
+                  document.documentElement.setAttribute('data-preloader', 'done');
+                }
+              } catch (e) {}
+            `,
+          }}
+        />
+      </head>
       <body className="antialiased">
         <Preloader />
         <CustomCursor />

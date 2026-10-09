@@ -119,14 +119,24 @@ export default function Preloader() {
       });
     };
 
-    Promise.all([
+    // 2. Critical hero image and initial 20 canvas sequence frames
+    const initialFramePromises: Promise<void>[] = [
       preloadImg('/images/hero/neon_stage.jpg'),
-      preloadImg('/frames/ezgif-frame-001.png'),
-    ]).then(() => {
-      heroImageReady = true;
-    }).catch(() => {
-      heroImageReady = true;
-    });
+    ];
+
+    // Preload the first 20 frames matching the 20-frame cache limit
+    for (let i = 1; i <= 20; i++) {
+      const pad = String(i).padStart(3, '0');
+      initialFramePromises.push(preloadImg(`/frames/ezgif-frame-${pad}.png`));
+    }
+
+    Promise.all(initialFramePromises)
+      .then(() => {
+        heroImageReady = true;
+      })
+      .catch(() => {
+        heroImageReady = true;
+      });
 
     // 3. Critical hero videos readiness check
     // For videos set to preload="metadata" or "auto", check readyState >= 3 (HAVE_FUTURE_DATA) or buffered ranges > 0.
@@ -239,6 +249,7 @@ export default function Preloader() {
   return (
     <div
       ref={overlayRef}
+      className="ks-preloader-overlay"
       aria-hidden="true"
       style={{
         position: 'fixed',

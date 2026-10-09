@@ -56,17 +56,7 @@ export const Services: React.FC = () => {
               style={{
                 borderBottom: '1px solid var(--border-subtle)',
                 padding: 'clamp(2.75rem, 4.5vw, 4.25rem) 0',
-                transition:
-                  'background-color 300ms ease, padding-left 350ms cubic-bezier(0.16, 1, 0.3, 1)',
                 cursor: 'default',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.015)';
-                e.currentTarget.style.paddingLeft = '1.5rem';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = 'transparent';
-                e.currentTarget.style.paddingLeft = '0px';
               }}
             >
               <div

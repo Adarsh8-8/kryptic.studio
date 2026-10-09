@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -15,11 +15,6 @@ export const Hero: React.FC = () => {
   const bottleVideoRef = useRef<HTMLVideoElement | null>(null);
   const portraitVideoRef = useRef<HTMLVideoElement | null>(null);
   const cinemaVideoRef = useRef<HTMLVideoElement | null>(null);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [isCarHovered, setIsCarHovered] = useState(false);
-  const [isBottleHovered, setIsBottleHovered] = useState(false);
-  const [isPortraitHovered, setIsPortraitHovered] = useState(false);
-  const [isCinemaHovered, setIsCinemaHovered] = useState(false);
 
   useEffect(() => {
     let rafId: number | null = null;
@@ -33,7 +28,10 @@ export const Hero: React.FC = () => {
 
       if (rafId === null) {
         rafId = requestAnimationFrame(() => {
-          setMousePos({ x: pendingX, y: pendingY });
+          if (containerRef.current) {
+            containerRef.current.style.setProperty('--mx', pendingX.toFixed(4));
+            containerRef.current.style.setProperty('--my', pendingY.toFixed(4));
+          }
           rafId = null;
         });
       }
@@ -65,26 +63,22 @@ export const Hero: React.FC = () => {
   const playVideoFromStart = (videoRef: React.RefObject<HTMLVideoElement | null>) => {
     const video = videoRef.current;
     if (video) {
-      if (video.preload !== 'auto') {
-        video.preload = 'auto';
-      }
       video.currentTime = 0;
       const playPromise = video.play();
       if (playPromise !== undefined) {
         playPromise.catch(() => {
-          // Play request may be safely ignored if interrupted by mouse leave
+          // Play request safely ignored if interrupted
         });
       }
     }
   };
-
 
   const pauseVideoAndReset = (videoRef: React.RefObject<HTMLVideoElement | null>) => {
     const video = videoRef.current;
     if (video) {
       video.pause();
       try {
-        video.currentTime = 0;
+        video.currentTime = 0.001;
       } catch {}
     }
   };
@@ -99,49 +93,17 @@ export const Hero: React.FC = () => {
     }
   };
 
-  const handleCarMouseEnter = () => {
-    setIsCarHovered(true);
-    playVideoFromStart(carVideoRef);
-  };
+  const handleCarMouseEnter = () => playVideoFromStart(carVideoRef);
+  const handleCarMouseLeave = () => pauseVideoAndReset(carVideoRef);
 
-  const handleCarMouseLeave = () => {
-    setIsCarHovered(false);
-    pauseVideoAndReset(carVideoRef);
-  };
+  const handleBottleMouseEnter = () => playVideoFromStart(bottleVideoRef);
+  const handleBottleMouseLeave = () => pauseVideoAndReset(bottleVideoRef);
 
-  const handleBottleMouseEnter = () => {
-    setIsBottleHovered(true);
-    playVideoFromStart(bottleVideoRef);
-  };
+  const handlePortraitMouseEnter = () => playVideoFromStart(portraitVideoRef);
+  const handlePortraitMouseLeave = () => pauseVideoAndReset(portraitVideoRef);
 
-  const handleBottleMouseLeave = () => {
-    setIsBottleHovered(false);
-    pauseVideoAndReset(bottleVideoRef);
-  };
-
-  const handlePortraitMouseEnter = () => {
-    setIsPortraitHovered(true);
-    playVideoFromStart(portraitVideoRef);
-  };
-
-  const handlePortraitMouseLeave = () => {
-    setIsPortraitHovered(false);
-    pauseVideoAndReset(portraitVideoRef);
-  };
-
-  const handleCinemaMouseEnter = () => {
-    setIsCinemaHovered(true);
-    playVideoFromStart(cinemaVideoRef);
-  };
-
-  const handleCinemaMouseLeave = () => {
-    setIsCinemaHovered(false);
-    pauseVideoAndReset(cinemaVideoRef);
-  };
-
-  // Parallax multipliers for subtle depth
-  const mx = mousePos.x;
-  const my = mousePos.y;
+  const handleCinemaMouseEnter = () => playVideoFromStart(cinemaVideoRef);
+  const handleCinemaMouseLeave = () => pauseVideoAndReset(cinemaVideoRef);
 
   return (
     <section
@@ -267,26 +229,6 @@ export const Hero: React.FC = () => {
           className="hero-panel panel-car"
           onMouseEnter={handleCarMouseEnter}
           onMouseLeave={handleCarMouseLeave}
-          style={{
-            position: 'absolute',
-            left: '11%',
-            top: '18%',
-            width: 'clamp(210px, 21vw, 340px)',
-            aspectRatio: '16 / 10',
-            borderRadius: '16px',
-            overflow: 'hidden',
-            boxShadow: isCarHovered
-              ? '0 34px 72px rgba(0, 0, 0, 0.95), 0 0 45px rgba(168, 85, 247, 0.52), inset 0 0 18px rgba(216, 180, 254, 0.35)'
-              : '0 30px 65px rgba(0, 0, 0, 0.92), 0 0 35px rgba(168, 85, 247, 0.35), inset 0 0 15px rgba(216, 180, 254, 0.25)',
-            border: isCarHovered
-              ? '1.5px solid rgba(216, 180, 254, 0.55)'
-              : '1.5px solid rgba(216, 180, 254, 0.35)',
-            transform: `translate3d(${mx * -12}px, ${my * -10}px, 0) rotateY(18deg) rotateX(10deg) rotateZ(-12deg) scale(${isCarHovered ? 1.025 : 1})`,
-            transition:
-              'transform 300ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 300ms ease, border-color 300ms ease',
-            pointerEvents: 'auto',
-            cursor: 'pointer',
-          }}
         >
           <video
             ref={carVideoRef}
@@ -298,19 +240,6 @@ export const Hero: React.FC = () => {
             onLoadedMetadata={handleVideoLoadedMetadata}
             disablePictureInPicture
             controls={false}
-            style={{
-              position: 'absolute',
-              inset: 0,
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              display: 'block',
-              pointerEvents: 'none',
-              filter: isCarHovered
-                ? 'brightness(1.06) contrast(1.03)'
-                : 'brightness(0.96) contrast(1.0)',
-              transition: 'filter 350ms cubic-bezier(0.16, 1, 0.3, 1)',
-            }}
           />
 
           {/* Purple Ambient Color Treatment Overlay */}
@@ -330,26 +259,6 @@ export const Hero: React.FC = () => {
           className="hero-panel panel-perfume"
           onMouseEnter={handleBottleMouseEnter}
           onMouseLeave={handleBottleMouseLeave}
-          style={{
-            position: 'absolute',
-            left: '15%',
-            bottom: '12%',
-            width: 'clamp(170px, 17vw, 270px)',
-            aspectRatio: '16 / 11',
-            borderRadius: '16px',
-            overflow: 'hidden',
-            boxShadow: isBottleHovered
-              ? '0 34px 72px rgba(0, 0, 0, 0.95), 0 0 45px rgba(168, 85, 247, 0.52), inset 0 0 18px rgba(216, 180, 254, 0.35)'
-              : '0 28px 60px rgba(0, 0, 0, 0.9), 0 0 32px rgba(168, 85, 247, 0.3), inset 0 0 15px rgba(216, 180, 254, 0.25)',
-            border: isBottleHovered
-              ? '1.5px solid rgba(216, 180, 254, 0.55)'
-              : '1.5px solid rgba(216, 180, 254, 0.35)',
-            transform: `translate3d(${mx * -10}px, ${my * -6}px, 0) rotateY(20deg) rotateX(-12deg) rotateZ(12deg) scale(${isBottleHovered ? 1.025 : 1})`,
-            transition:
-              'transform 300ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 300ms ease, border-color 300ms ease',
-            pointerEvents: 'auto',
-            cursor: 'pointer',
-          }}
         >
           <video
             ref={bottleVideoRef}
@@ -361,19 +270,6 @@ export const Hero: React.FC = () => {
             onLoadedMetadata={handleVideoLoadedMetadata}
             disablePictureInPicture
             controls={false}
-            style={{
-              position: 'absolute',
-              inset: 0,
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              display: 'block',
-              pointerEvents: 'none',
-              filter: isBottleHovered
-                ? 'brightness(1.06) contrast(1.03)'
-                : 'brightness(0.96) contrast(1.0)',
-              transition: 'filter 350ms cubic-bezier(0.16, 1, 0.3, 1)',
-            }}
           />
           <div
             style={{
@@ -391,26 +287,6 @@ export const Hero: React.FC = () => {
           className="hero-panel panel-portrait"
           onMouseEnter={handlePortraitMouseEnter}
           onMouseLeave={handlePortraitMouseLeave}
-          style={{
-            position: 'absolute',
-            right: '12%',
-            top: '16%',
-            width: 'clamp(190px, 19vw, 310px)',
-            aspectRatio: '16 / 10',
-            borderRadius: '16px',
-            overflow: 'hidden',
-            boxShadow: isPortraitHovered
-              ? '0 34px 72px rgba(0, 0, 0, 0.95), 0 0 45px rgba(168, 85, 247, 0.52), inset 0 0 18px rgba(216, 180, 254, 0.35)'
-              : '0 30px 65px rgba(0, 0, 0, 0.92), 0 0 35px rgba(168, 85, 247, 0.32), inset 0 0 15px rgba(216, 180, 254, 0.25)',
-            border: isPortraitHovered
-              ? '1.5px solid rgba(216, 180, 254, 0.55)'
-              : '1.5px solid rgba(216, 180, 254, 0.35)',
-            transform: `translate3d(${mx * 12}px, ${my * -10}px, 0) rotateY(-20deg) rotateX(10deg) rotateZ(6deg) scale(${isPortraitHovered ? 1.025 : 1})`,
-            transition:
-              'transform 300ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 300ms ease, border-color 300ms ease',
-            pointerEvents: 'auto',
-            cursor: 'pointer',
-          }}
         >
           <video
             ref={portraitVideoRef}
@@ -422,19 +298,6 @@ export const Hero: React.FC = () => {
             onLoadedMetadata={handleVideoLoadedMetadata}
             disablePictureInPicture
             controls={false}
-            style={{
-              position: 'absolute',
-              inset: 0,
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              display: 'block',
-              pointerEvents: 'none',
-              filter: isPortraitHovered
-                ? 'brightness(1.06) contrast(1.03)'
-                : 'brightness(0.96) contrast(1.0)',
-              transition: 'filter 350ms cubic-bezier(0.16, 1, 0.3, 1)',
-            }}
           />
 
           <div
@@ -453,26 +316,6 @@ export const Hero: React.FC = () => {
           className="hero-panel panel-production"
           onMouseEnter={handleCinemaMouseEnter}
           onMouseLeave={handleCinemaMouseLeave}
-          style={{
-            position: 'absolute',
-            right: '13%',
-            bottom: '12%',
-            width: 'clamp(210px, 21vw, 340px)',
-            aspectRatio: '16 / 10',
-            borderRadius: '16px',
-            overflow: 'hidden',
-            boxShadow: isCinemaHovered
-              ? '0 34px 72px rgba(0, 0, 0, 0.95), 0 0 45px rgba(168, 85, 247, 0.52), inset 0 0 18px rgba(216, 180, 254, 0.35)'
-              : '0 30px 65px rgba(0, 0, 0, 0.92), 0 0 35px rgba(168, 85, 247, 0.35), inset 0 0 15px rgba(216, 180, 254, 0.25)',
-            border: isCinemaHovered
-              ? '1.5px solid rgba(216, 180, 254, 0.55)'
-              : '1.5px solid rgba(216, 180, 254, 0.35)',
-            transform: `translate3d(${mx * 10}px, ${my * -6}px, 0) rotateY(-22deg) rotateX(-14deg) rotateZ(-12deg) scale(${isCinemaHovered ? 1.025 : 1})`,
-            transition:
-              'transform 300ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 300ms ease, border-color 300ms ease',
-            pointerEvents: 'auto',
-            cursor: 'pointer',
-          }}
         >
           <video
             ref={cinemaVideoRef}
@@ -485,19 +328,6 @@ export const Hero: React.FC = () => {
             onLoadedMetadata={handleVideoLoadedMetadata}
             disablePictureInPicture
             controls={false}
-            style={{
-              position: 'absolute',
-              inset: 0,
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              display: 'block',
-              pointerEvents: 'none',
-              filter: isCinemaHovered
-                ? 'brightness(1.06) contrast(1.03)'
-                : 'brightness(0.96) contrast(1.0)',
-              transition: 'filter 350ms cubic-bezier(0.16, 1, 0.3, 1)',
-            }}
           />
 
           {/* Eye Image Idle Preview & Poster Fallback */}
@@ -507,10 +337,10 @@ export const Hero: React.FC = () => {
             fill
             priority
             sizes="(max-width: 1024px) 220px, 340px"
+            className="cinema-poster-img"
             style={{
               objectFit: 'cover',
               pointerEvents: 'none',
-              opacity: isCinemaHovered ? 0 : 1,
               transition: 'opacity 350ms cubic-bezier(0.16, 1, 0.3, 1)',
             }}
           />
@@ -559,7 +389,7 @@ export const Hero: React.FC = () => {
             textAlign: 'center',
             boxShadow:
               '0 30px 70px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(168, 85, 247, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.2), inset 0 0 20px rgba(168, 85, 247, 0.05)',
-            transform: `translate3d(${mx * 3}px, ${my * 3}px, 0)`,
+            transform: 'translate3d(calc(var(--mx, 0) * 3px), calc(var(--my, 0) * 3px), 0)',
             transition: 'transform 300ms cubic-bezier(0.16, 1, 0.3, 1)',
             pointerEvents: 'auto',
           }}

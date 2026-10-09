@@ -186,7 +186,11 @@ export default function Preloader() {
       return heroVideoElements.every((v) => {
         if (v.error !== null) return true;
         if (v.preload === 'none' && v.readyState === 0 && v.networkState === 0) return true;
-        // If loading was initiated, ensure readyState >= 3 or buffered ranges exist
+        // For preload="metadata", readyState >= 1 (HAVE_METADATA) or buffered first frame exists
+        if (v.preload === 'metadata') {
+          return v.readyState >= 1 || (v.buffered && v.buffered.length > 0);
+        }
+        // If loading was initiated with auto, ensure readyState >= 3 or buffered ranges exist
         return v.readyState >= 3 || (v.buffered && v.buffered.length > 0 && v.buffered.end(0) > 0);
       });
     };

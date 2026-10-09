@@ -164,20 +164,13 @@ export const Footer: React.FC = () => {
                 <Link
                   key={link.label}
                   href={link.href}
+                  className="footer-nav-link"
                   style={{
                     fontFamily: 'var(--font-sans)',
                     fontSize: '0.88rem',
                     color: 'var(--text-secondary)',
                     textDecoration: 'none',
                     transition: 'all 200ms ease',
-                  }}
-                  onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLElement).style.color = '#ffffff';
-                    (e.currentTarget as HTMLElement).style.paddingLeft = '4px';
-                  }}
-                  onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLElement).style.color = 'var(--text-secondary)';
-                    (e.currentTarget as HTMLElement).style.paddingLeft = '0px';
                   }}
                 >
                   {link.label.charAt(0) + link.label.slice(1).toLowerCase()}

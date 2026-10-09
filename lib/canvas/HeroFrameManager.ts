@@ -55,8 +55,29 @@ export class HeroFrameManager {
     this.onInitialFrameReady = options.onInitialFrameReady;
     this.onFrameLoaded = options.onFrameLoaded;
 
+    // Ingest any globally preloaded frame elements from window.__ksPreloadedFrames
+    if (typeof window !== 'undefined' && (window as any).__ksPreloadedFrames) {
+      const preloaded: Map<number, HTMLImageElement> = (window as any).__ksPreloadedFrames;
+      for (const [idx, img] of preloaded.entries()) {
+        if (img && img.complete && img.naturalWidth > 0) {
+          this.cache.set(idx, img);
+        }
+      }
+    }
+
     // Load initial poster frame immediately
     this.loadFirstFrame();
+  }
+
+  /**
+   * Ingest prewarmed HTMLImageElement instances directly into cache without re-fetching.
+   */
+  public ingestPreloadedFrames(frameMap: Map<number, HTMLImageElement>): void {
+    for (const [idx, img] of frameMap.entries()) {
+      if (img && img.complete && img.naturalWidth > 0 && !this.cache.has(idx)) {
+        this.cache.set(idx, img);
+      }
+    }
   }
 
   /**

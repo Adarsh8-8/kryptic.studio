@@ -119,15 +119,52 @@ export default function Preloader() {
       });
     };
 
-    // 2. Critical hero image and initial 20 canvas sequence frames
+    // 2. Critical hero image and adaptive initial canvas sequence frames
+    const preloadedMap = new Map<number, HTMLImageElement>();
+    if (typeof window !== 'undefined') {
+      (window as any).__ksPreloadedFrames = preloadedMap;
+    }
+
+    // Adaptive frame preloading based on navigator.connection
+    let framesToPreload = 8; // Default conservative count (prevents huge download stalls)
+    try {
+      const nav = navigator as any;
+      if (nav.connection) {
+        const effectiveType = nav.connection.effectiveType;
+        const saveData = nav.connection.saveData;
+        if (saveData || effectiveType === '2g' || effectiveType === 'slow-2g') {
+          framesToPreload = 1; // Only poster frame on very slow networks
+        } else if (effectiveType === '3g') {
+          framesToPreload = 4; // Lightweight buffer on 3G
+        } else if (effectiveType === '4g') {
+          framesToPreload = 8; // Smooth 8-frame head-start on fast connections
+        }
+      }
+    } catch {}
+
     const initialFramePromises: Promise<void>[] = [
       preloadImg('/images/hero/neon_stage.jpg'),
     ];
 
-    // Preload the first 20 frames matching the 20-frame cache limit
-    for (let i = 1; i <= 20; i++) {
-      const pad = String(i).padStart(3, '0');
-      initialFramePromises.push(preloadImg(`/frames/ezgif-frame-${pad}.png`));
+    const preloadFrameAndStore = (index: number): Promise<void> => {
+      return new Promise((resolve) => {
+        const pad = String(index + 1).padStart(3, '0');
+        const img = new Image();
+        img.src = `/frames/ezgif-frame-${pad}.png`;
+        img.onload = () => {
+          preloadedMap.set(index, img);
+          if (typeof img.decode === 'function') {
+            img.decode().then(() => resolve()).catch(() => resolve());
+          } else {
+            resolve();
+          }
+        };
+        img.onerror = () => resolve();
+      });
+    };
+
+    for (let i = 0; i < framesToPreload; i++) {
+      initialFramePromises.push(preloadFrameAndStore(i));
     }
 
     Promise.all(initialFramePromises)

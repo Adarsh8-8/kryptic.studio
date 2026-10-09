@@ -78,11 +78,24 @@ export const Hero: React.FC = () => {
     }
   };
 
+
   const pauseVideoAndReset = (videoRef: React.RefObject<HTMLVideoElement | null>) => {
     const video = videoRef.current;
     if (video) {
       video.pause();
-      video.currentTime = 0;
+      try {
+        video.currentTime = 0;
+      } catch {}
+    }
+  };
+
+  // Cue the video to show its genuine first frame instantly without layout shift or delay
+  const handleVideoLoadedMetadata = (e: React.SyntheticEvent<HTMLVideoElement>) => {
+    const v = e.currentTarget;
+    if (v.currentTime === 0) {
+      try {
+        v.currentTime = 0.001;
+      } catch {}
     }
   };
 
@@ -281,7 +294,8 @@ export const Hero: React.FC = () => {
             muted
             playsInline
             loop
-            preload="none"
+            preload="metadata"
+            onLoadedMetadata={handleVideoLoadedMetadata}
             disablePictureInPicture
             controls={false}
             style={{
@@ -343,7 +357,8 @@ export const Hero: React.FC = () => {
             muted
             playsInline
             loop
-            preload="none"
+            preload="metadata"
+            onLoadedMetadata={handleVideoLoadedMetadata}
             disablePictureInPicture
             controls={false}
             style={{
@@ -403,7 +418,8 @@ export const Hero: React.FC = () => {
             muted
             playsInline
             loop
-            preload="none"
+            preload="metadata"
+            onLoadedMetadata={handleVideoLoadedMetadata}
             disablePictureInPicture
             controls={false}
             style={{
@@ -465,7 +481,8 @@ export const Hero: React.FC = () => {
             muted
             playsInline
             loop
-            preload="none"
+            preload="metadata"
+            onLoadedMetadata={handleVideoLoadedMetadata}
             disablePictureInPicture
             controls={false}
             style={{

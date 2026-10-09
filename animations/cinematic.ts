@@ -8,13 +8,15 @@ export interface SetupCinematicTimelineParams {
 /**
  * Builds a single, strictly reversible GSAP timeline for feature transitions.
  *
- * FORWARD SCROLL:
- * Current feature: CENTER -> RIGHT (x: 75, scale: 0.96, opacity: 0, blur: 6px)
- * Incoming feature: LEFT -> CENTER (x: -75 -> 0, scale: 0.96 -> 1, opacity: 0 -> 1, blur: 6px -> 0px)
+ * All features remain strictly inside the left safe zone without drifting into
+ * the center 3D artwork.
  *
- * BACKWARD SCROLL (Scrubbed reverse):
- * Incoming feature: CENTER -> LEFT (x: 0 -> -75, opacity: 1 -> 0)
- * Current feature: RIGHT -> CENTER (x: 75 -> 0, opacity: 0 -> 1)
+ * FORWARD SCROLL:
+ * Current feature: REST -> FADE OUT UP (y: 0 -> -16, opacity: 1 -> 0, blur: 0 -> 4px)
+ * Incoming feature: BELOW -> REST (y: 16 -> 0, opacity: 0 -> 1, blur: 4px -> 0)
+ *
+ * Generous active rest zones (68% stationary hold, 32% crisp transition) guarantee
+ * that feature cards remain clean, crisp, and readable at all scroll positions.
  */
 export function buildCinematicTimeline({
   featureElements,
@@ -30,8 +32,8 @@ export function buildCinematicTimeline({
   featureElements.forEach((el, i) => {
     if (i === 0) {
       gsap.set(el, {
+        y: 0,
         x: 0,
-        scale: 1,
         opacity: 1,
         filter: 'blur(0px)',
         pointerEvents: 'auto',
@@ -39,33 +41,32 @@ export function buildCinematicTimeline({
       });
     } else {
       gsap.set(el, {
-        x: -75, // Pre-positioned on LEFT
-        scale: 0.96,
+        y: 18,
+        x: 0,
         opacity: 0,
-        filter: 'blur(6px)',
+        filter: 'blur(4px)',
         pointerEvents: 'none',
         visibility: 'hidden',
       });
     }
   });
 
-  // Balanced duration window per step with generous active rest zones
+  // Generous hold window per step with crisp transitions
   const stepDuration = 1.0;
-  const transitionDuration = 0.48;
+  const transitionDuration = 0.32;
 
   for (let i = 0; i < count - 1; i++) {
     const current = featureElements[i];
     const next = featureElements[i + 1];
     const startTime = (i + 1) * stepDuration - transitionDuration * 0.5;
 
-    // Current feature: CENTER -> RIGHT
+    // Current feature fades up and out
     tl.to(
       current,
       {
-        x: 75,
-        scale: 0.96,
+        y: -16,
         opacity: 0,
-        filter: 'blur(6px)',
+        filter: 'blur(4px)',
         pointerEvents: 'none',
         duration: transitionDuration,
         onStart: () => {
@@ -79,28 +80,26 @@ export function buildCinematicTimeline({
       startTime
     );
 
-    // Make next element visible before animating
+    // Make next element visible before animating in
     tl.set(next, { visibility: 'visible' }, startTime);
 
-    // Next feature: LEFT -> CENTER
+    // Next feature fades up from below into rest
     tl.fromTo(
       next,
       {
-        x: -75,
-        scale: 0.96,
+        y: 18,
         opacity: 0,
-        filter: 'blur(6px)',
+        filter: 'blur(4px)',
         pointerEvents: 'none',
       },
       {
-        x: 0,
-        scale: 1,
+        y: 0,
         opacity: 1,
         filter: 'blur(0px)',
         pointerEvents: 'auto',
         duration: transitionDuration,
       },
-      startTime + 0.04
+      startTime + 0.02
     );
   }
 
@@ -115,3 +114,4 @@ export function buildCinematicTimeline({
 
   return tl;
 }
+

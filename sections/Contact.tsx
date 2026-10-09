@@ -1,14 +1,16 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
-import { SectionLabel } from '@/components/ui/SectionLabel';
-import { MagneticButton } from '@/components/ui/MagneticButton';
+import React, { useEffect, useRef } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { SITE_CONFIG } from '@/lib/constants';
 import { setupScrollReveal } from '@/animations/reveal';
+import { SplineRobotViewer } from '@/components/ui/SplineRobotViewer';
+import { ShinyButton } from '@/components/ui/shiny-button';
 
 export const Contact: React.FC = () => {
+  const router = useRouter();
   const sectionRef = useRef<HTMLElement | null>(null);
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (sectionRef.current) {
@@ -17,148 +19,212 @@ export const Contact: React.FC = () => {
     }
   }, []);
 
-  const handleCopyEmail = (e: React.MouseEvent) => {
-    e.preventDefault();
-    navigator.clipboard.writeText(SITE_CONFIG.contactEmail);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2400);
-  };
-
   return (
     <section
       ref={sectionRef}
       id="contact"
       style={{
-        padding: 'clamp(7rem, 14vw, 14rem) 0 clamp(5rem, 10vw, 9rem) 0',
-        backgroundColor: 'var(--bg-primary)',
+        padding: 'clamp(6rem, 12vw, 11rem) 0 clamp(4rem, 8vw, 7rem) 0',
+        backgroundColor: '#08050e',
         position: 'relative',
-        borderTop: '1px solid var(--border-subtle)',
+        borderTop: '1px solid rgba(255, 255, 255, 0.06)',
         overflow: 'hidden',
       }}
     >
-      {/* Subtle Atmospheric Stage Spotlight */}
+      {/* Deep Atmospheric Ambient Lighting Matching Spline 3D Scene */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          top: '10%',
+          right: '0%',
+          width: '900px',
+          height: '750px',
+          background:
+            'radial-gradient(ellipse at center, rgba(109, 35, 103, 0.22) 0%, rgba(38, 5, 30, 0.12) 45%, transparent 75%)',
+          pointerEvents: 'none',
+          filter: 'blur(70px)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          bottom: '0%',
+          right: '10%',
+          width: '700px',
+          height: '400px',
+          background:
+            'radial-gradient(ellipse at center, rgba(147, 51, 234, 0.18) 0%, rgba(88, 28, 135, 0.08) 50%, transparent 75%)',
+          pointerEvents: 'none',
+          filter: 'blur(60px)',
+        }}
+      />
       <div
         aria-hidden="true"
         style={{
           position: 'absolute',
           bottom: 0,
-          left: '50%',
-          transform: 'translateX(-50%)',
-          width: '900px',
+          left: '5%',
+          width: '550px',
           height: '450px',
           background:
-            'radial-gradient(circle at 50% 100%, rgba(157, 78, 221, 0.12) 0%, rgba(6, 6, 8, 0) 75%)',
+            'radial-gradient(circle at bottom left, rgba(168, 85, 247, 0.09) 0%, transparent 70%)',
           pointerEvents: 'none',
+          filter: 'blur(55px)',
         }}
       />
 
       <div className="container" style={{ position: 'relative', zIndex: 2 }}>
-        <div style={{ maxWidth: '1080px' }}>
-          <SectionLabel label="New Commissions" number="06" />
-
-          {/* Monumental Final Statement Headline */}
-          <h2
-            className="contact-reveal-item"
-            style={{
-              fontSize: 'clamp(3rem, 7.5vw, 7.75rem)',
-              fontWeight: 800,
-              letterSpacing: '-0.04em',
-              lineHeight: 0.96,
-              marginBottom: '3rem',
-              color: 'var(--text-primary)',
-            }}
-          >
-            Let&apos;s Build Something Worth Watching.
-          </h2>
-
-          <p
-            className="contact-reveal-item"
-            style={{
-              fontSize: 'clamp(1.15rem, 1.4vw, 1.45rem)',
-              color: 'var(--text-secondary)',
-              lineHeight: 1.65,
-              maxWidth: '44ch',
-              marginBottom: '4rem',
-            }}
-          >
-            Whether commissioning a flagship brand commercial, an architectural product film, or an
-            experimental synthetic visual pipeline — our studio is prepared.
-          </p>
-
-          {/* Action Row */}
-          <div
-            className="contact-reveal-item"
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '3rem',
-              alignItems: 'flex-start',
-              borderTop: '1px solid var(--border-subtle)',
-              paddingTop: '3rem',
-            }}
-          >
-            <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
-              <MagneticButton href={`mailto:${SITE_CONFIG.contactEmail}`} variant="primary">
-                Talk to Our Team
-              </MagneticButton>
-
-              <button
-                onClick={handleCopyEmail}
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.75rem',
-                  letterSpacing: '0.12em',
-                  textTransform: 'uppercase',
-                  color: copied ? 'var(--accent-light)' : 'var(--text-muted)',
-                  border: '1px solid var(--border-subtle)',
-                  padding: '1.05rem 1.75rem',
-                  borderRadius: '1px',
-                  cursor: 'pointer',
-                  transition: 'all 200ms ease',
-                }}
-              >
-                {copied ? 'EMAIL COPIED TO CLIPBOARD' : 'COPY DIRECT ADDRESS'}
-              </button>
-            </div>
-
-            {/* Direct Prominent Email Display */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+        <div
+          className="contact-grid-container"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'minmax(0, 1.15fr) minmax(0, 1fr)',
+            gap: 'clamp(2.5rem, 5vw, 5.5rem)',
+            alignItems: 'center',
+          }}
+        >
+          {/* Left-Side Contact Content */}
+          <div className="contact-content-column">
+            {/* Clean Section Label without '//' */}
+            <div
+              className="contact-reveal-item"
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                letterSpacing: '0.18em',
+                textTransform: 'uppercase',
+                color: '#c084fc',
+                marginBottom: '1.5rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.75rem',
+              }}
+            >
               <span
                 style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.72rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.18em',
-                  textTransform: 'uppercase',
-                  color: 'var(--text-muted)',
-                }}
-              >
-                {'// DIRECT INQUIRIES & TREATMENTS'}
-              </span>
-              <a
-                href={`mailto:${SITE_CONFIG.contactEmail}`}
-                style={{
-                  fontSize: 'clamp(1.5rem, 3.2vw, 3rem)',
-                  fontFamily: 'var(--font-display)',
-                  fontWeight: 700,
-                  letterSpacing: '-0.02em',
-                  color: 'var(--text-primary)',
+                  width: '6px',
+                  height: '6px',
+                  borderRadius: '50%',
+                  backgroundColor: '#a855f7',
+                  boxShadow: '0 0 10px rgba(168, 85, 247, 0.7)',
                   display: 'inline-block',
-                  transition: 'color 200ms ease',
                 }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.color = 'var(--accent-light)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.color = 'var(--text-primary)';
+              />
+              <span>LET&apos;S WORK TOGETHER</span>
+            </div>
+
+            {/* High-Impact Headline with 'in Mind?' in signature violet */}
+            <h2
+              className="contact-reveal-item"
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: 'clamp(2.75rem, 5.75vw, 5.5rem)',
+                fontWeight: 800,
+                letterSpacing: '-0.035em',
+                lineHeight: 1.04,
+                marginBottom: '1.75rem',
+                color: '#ffffff',
+              }}
+            >
+              Got a Project<br />
+              <span
+                style={{
+                  color: '#a855f7',
+                  textShadow: '0 0 35px rgba(168, 85, 247, 0.35)',
                 }}
               >
-                {SITE_CONFIG.contactEmail}
-              </a>
+                in Mind?
+              </span>
+            </h2>
+
+            {/* Concise Supporting Copy */}
+            <p
+              className="contact-reveal-item"
+              style={{
+                fontFamily: 'var(--font-sans)',
+                fontSize: 'clamp(1.05rem, 1.35vw, 1.25rem)',
+                color: 'var(--text-secondary)',
+                lineHeight: 1.65,
+                maxWidth: '42ch',
+                marginBottom: '2.75rem',
+              }}
+            >
+              We help brands turn ideas into powerful visuals, campaigns and experiences that people
+              remember.
+            </p>
+
+            {/* Outlined Shiny Pill 'Start a Project →' CTA */}
+            <div className="contact-reveal-item">
+              <ShinyButton onClick={() => router.push('/book')}>
+                Start a Project &rarr;
+              </ShinyButton>
+            </div>
+          </div>
+
+          {/* Right-Side Seamless Stage for Spline 3D Robot Model (No box borders, no clipping) */}
+          <div
+            id="spline-robot-stage"
+            className="contact-reveal-item spline-robot-stage"
+            style={{
+              position: 'relative',
+              width: '100%',
+              height: 'clamp(500px, 52vw, 680px)',
+              minHeight: '500px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            {/* Dedicated clean container for mounting the Spline 3D robot model */}
+            <div
+              id="spline-model-container"
+              data-spline-robot-container="true"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                width: '100%',
+                height: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                pointerEvents: 'auto',
+              }}
+            >
+              <SplineRobotViewer
+                key="https://prod.spline.design/C1kkAAipxbe76V3I/scene.splinecode"
+                sceneUrl="https://prod.spline.design/C1kkAAipxbe76V3I/scene.splinecode"
+              />
             </div>
           </div>
         </div>
       </div>
+
+      <style jsx>{`
+        .contact-pill-cta:hover {
+          background-color: rgba(168, 85, 247, 0.16) !important;
+          border-color: rgba(192, 132, 252, 0.85) !important;
+          box-shadow: 0 0 24px rgba(168, 85, 247, 0.45) !important;
+          transform: translateY(-2px);
+        }
+
+        .contact-pill-cta:hover .contact-cta-arrow {
+          transform: translateX(4px);
+        }
+
+        @media (max-width: 960px) {
+          .contact-grid-container {
+            grid-template-columns: 1fr !important;
+            gap: 3.5rem !important;
+          }
+          .spline-robot-stage {
+            height: clamp(380px, 52vw, 480px) !important;
+            min-height: 380px !important;
+          }
+        }
+      `}</style>
     </section>
   );
 };

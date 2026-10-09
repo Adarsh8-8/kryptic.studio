@@ -37,6 +37,24 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
 
   if (!isOpen) return null;
 
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    onClose();
+    if (href.startsWith('#')) {
+      e.preventDefault();
+      setTimeout(() => {
+        const target = document.querySelector<HTMLElement>(href);
+        if (target) {
+          const lenis = (window as any).__lenis;
+          if (lenis && typeof lenis.scrollTo === 'function') {
+            lenis.scrollTo(target, { offset: -70, duration: 1.2 });
+          } else {
+            target.scrollIntoView({ behavior: 'smooth' });
+          }
+        }
+      }, 60);
+    }
+  };
+
   return (
     <div
       ref={menuRef}
@@ -86,7 +104,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
             <li key={link.label}>
               <Link
                 href={link.href}
-                onClick={onClose}
+                onClick={(e) => handleLinkClick(e, link.href)}
                 style={{
                   display: 'flex',
                   alignItems: 'baseline',

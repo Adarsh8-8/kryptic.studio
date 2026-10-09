@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { SITE_CONFIG } from '@/lib/constants';
+import Preloader from '@/components/preloader';
+import CustomCursor from '@/components/custom-cursor';
 
 export const metadata: Metadata = {
   title: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
@@ -32,6 +34,8 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="antialiased">
+        <Preloader />
+        <CustomCursor />
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>

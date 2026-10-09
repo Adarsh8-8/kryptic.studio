@@ -6,15 +6,15 @@ export const SITE_CONFIG = {
   url: 'https://kryptic.studio',
   contactEmail: 'contact@kryptic.studio',
   socials: {
-    instagram: 'https://instagram.com/krypticstudio',
-    twitter: 'https://x.com/krypticstudio',
+    instagram: 'https://www.instagram.com/krypticstudio.co/?utm_source=ig_web_button_share_sheet',
+    twitter: 'https://x.com/KrypticStudio1?s=20',
     linkedin: 'https://linkedin.com/company/krypticstudio',
     vimeo: 'https://vimeo.com/krypticstudio',
   },
 } as const;
 
 export const CANVAS_CONFIG = {
-  totalFrames: 100,
+  totalFrames: 262,
   framesPath: '/frames',
   desktopPath: '/frames',
   mobilePath: '/frames',
@@ -25,13 +25,14 @@ export const CANVAS_CONFIG = {
   height: 1080,
   aspectRatio: 16 / 9,
   posterDesktop: '/frames/ezgif-frame-001.png',
-  cacheLimit: 28,
-  chunkSize: 8,
+  cacheLimit: 48,
+  chunkSize: 12,
 } as const;
 
 export const NAV_LINKS = [
-  { label: 'WORK', href: '#work' },
+  { label: 'WORK', href: '#experience' },
   { label: 'SERVICES', href: '#services' },
+  { label: 'PROCESS', href: '#process' },
   { label: 'ABOUT', href: '#about' },
   { label: 'CONTACT', href: '#contact' },
 ] as const;

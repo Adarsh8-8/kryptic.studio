@@ -6,13 +6,13 @@ import { buildCinematicTimeline } from '@/animations/cinematic';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { CINEMATIC_FEATURES } from '@/data/features';
 import { FeatureContent } from './FeatureContent';
-import { ProgressIndicator } from './ProgressIndicator';
 import { HeroFrameManager } from '@/lib/canvas/HeroFrameManager';
+import { KsLogo } from '@/components/ui/KsLogo';
 
 const NATURAL_WIDTH = 1920;
 const NATURAL_HEIGHT = 1080;
 const ASPECT_RATIO = NATURAL_WIDTH / NATURAL_HEIGHT; // 16:9
-const TOTAL_FRAMES = 100;
+const TOTAL_FRAMES = 262;
 
 export const CinematicExperience: React.FC = () => {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -20,17 +20,19 @@ export const CinematicExperience: React.FC = () => {
   const featureContainerRef = useRef<HTMLDivElement | null>(null);
   const managerRef = useRef<HeroFrameManager | null>(null);
   const currentFrameRef = useRef<number>(0);
+  const targetFrameRef = useRef<number>(0);
+  const activeIndexRef = useRef<number>(0);
   const dimensionsRef = useRef<{ width: number; height: number; dpr: number }>({
     width: 0,
     height: 0,
     dpr: 1,
   });
 
-  const [progress, setProgress] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const prefersReducedMotion = useReducedMotion();
 
   // Draw a specific frame onto the full-screen canvas with cinematic cover crop
+  // Background, lighting, artwork, and camera are 100% original and untouched
   const drawFrame = useCallback((frameIndex: number) => {
     const canvas = canvasRef.current;
     const manager = managerRef.current;
@@ -68,7 +70,7 @@ export const CinematicExperience: React.FC = () => {
     currentFrameRef.current = frameIndex;
   }, []);
 
-  // Update canvas internal pixel buffer matching devicePixelRatio
+  // Update canvas internal pixel buffer matching devicePixelRatio capped at 1.5 for memory safety
   const updateCanvasDimensions = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -76,7 +78,7 @@ export const CinematicExperience: React.FC = () => {
     const rect = canvas.getBoundingClientRect();
     const cssW = rect.width || window.innerWidth;
     const cssH = rect.height || window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
     dimensionsRef.current = { width: cssW, height: cssH, dpr };
 
@@ -100,17 +102,21 @@ export const CinematicExperience: React.FC = () => {
     const featureContainer = featureContainerRef.current;
     if (!section || !canvas || !featureContainer) return;
 
-    // Initialize progressive frame manager for the 100 PNG frames
+    // Initialize progressive frame manager for the 262 PNG frames
     const manager = new HeroFrameManager({
       totalFrames: TOTAL_FRAMES,
       basePath: '/frames',
       filePrefix: 'ezgif-frame-',
       fileExtension: '.png',
       padLength: 3,
-      cacheLimit: 28,
+      cacheLimit: 20,
       onInitialFrameReady: () => {
-        // Draw frame 0 immediately once ready
         drawFrame(0);
+      },
+      onFrameLoaded: (loadedIndex) => {
+        if (loadedIndex === targetFrameRef.current) {
+          drawFrame(loadedIndex);
+        }
       },
     });
 
@@ -139,8 +145,8 @@ export const CinematicExperience: React.FC = () => {
       featureElements,
     });
 
-    // Scroll distance: 4 full viewport heights of travel for 100 frames
-    const scrollTravel = window.innerHeight * 4;
+    // Scroll distance: consistent smooth travel across 262 frames
+    const scrollTravel = window.innerHeight * 10.48;
 
     // Create ScrollTrigger that properly pins the section
     const st = ScrollTrigger.create({
@@ -149,36 +155,40 @@ export const CinematicExperience: React.FC = () => {
       pinSpacing: true,
       start: 'top top',
       end: () => `+=${scrollTravel}`,
-      scrub: true, // Tied directly to scroll progress with NO drifting
+      scrub: true,
       animation: timeline,
       anticipatePin: 1,
       invalidateOnRefresh: true,
       onUpdate: (self) => {
-        const p = self.progress; // Exactly 0.0 to 1.0
-        setProgress(p);
+        const p = self.progress;
 
-        // Map progress directly to frame index: 0 to 99
+        // Map progress directly to frame index: 0 to 261 (262 frames total)
         const targetFrame = Math.min(
           TOTAL_FRAMES - 1,
           Math.max(0, Math.round(p * (TOTAL_FRAMES - 1)))
         );
 
-        // Preload frames around target in the scrub direction
-        manager.preloadWindow(targetFrame, self.direction);
+        targetFrameRef.current = targetFrame;
+
+        // Preload frames around target in the scrub direction with velocity awareness
+        const velocity = typeof self.getVelocity === 'function' ? self.getVelocity() : 0;
+        manager.preloadWindow(targetFrame, velocity);
 
         // Render directly to canvas (synchronous with scroll)
         drawFrame(targetFrame);
 
-        // Update active index for indicator (0 to 4)
+        // Update active index for indicator only when changed
         const idx = Math.min(
           CINEMATIC_FEATURES.length - 1,
           Math.floor(p * CINEMATIC_FEATURES.length)
         );
-        setActiveIndex(idx);
+        if (idx !== activeIndexRef.current) {
+          activeIndexRef.current = idx;
+          setActiveIndex(idx);
+        }
       },
     });
 
-    // Recalibrate trigger positions
     ScrollTrigger.refresh();
 
     const handleResize = () => {
@@ -217,7 +227,7 @@ export const CinematicExperience: React.FC = () => {
                 color: 'var(--accent)',
               }}
             >
-              {'// CINEMATIC CAPABILITIES'}
+              02 / SIGNATURE CAPABILITIES
             </span>
             <h2 style={{ fontSize: '2.5rem', marginTop: '0.5rem' }}>
               Our Production Specialties
@@ -247,7 +257,7 @@ export const CinematicExperience: React.FC = () => {
                     marginBottom: '0.5rem',
                   }}
                 >
-                  {feature.index} — {feature.subtitle}
+                  {feature.index} / {feature.subtitle.toUpperCase()}
                 </div>
                 <h3 style={{ fontSize: '1.75rem', marginBottom: '1rem' }}>{feature.title}</h3>
                 <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>
@@ -289,7 +299,7 @@ export const CinematicExperience: React.FC = () => {
         backgroundColor: 'var(--bg-primary)',
       }}
     >
-      {/* Full-bleed HTML5 Canvas rendering the actual 100 PNG frames */}
+      {/* Full-bleed HTML5 Canvas rendering the continuous 262 PNG frames */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
@@ -317,109 +327,276 @@ export const CinematicExperience: React.FC = () => {
         }}
       />
 
-      {/* Floating Foreground Content Layout */}
+      {/* Stationary Viewport Overlay System — 100% Contained, Stable Across All 262 Frames */}
       <div
-        className="container"
+        className="cinematic-viewport-overlay"
         style={{
-          position: 'relative',
-          zIndex: 3,
+          position: 'absolute',
+          inset: 0,
+          zIndex: 10,
+          pointerEvents: 'none',
           width: '100%',
           height: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          paddingTop: 'calc(var(--header-height) + 2.5rem)',
-          paddingBottom: '3rem',
-          pointerEvents: 'none',
         }}
       >
-        {/* Top Header Tag */}
-        <div style={{ pointerEvents: 'auto' }}>
-          <span
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.72rem',
-              fontWeight: 700,
-              letterSpacing: '0.2em',
-              textTransform: 'uppercase',
-              color: 'var(--accent-light)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.65rem',
-            }}
-          >
-            <span
-              style={{
-                width: '5px',
-                height: '5px',
-                backgroundColor: 'var(--accent)',
-                borderRadius: '1px',
-              }}
-            />
-            <span>[ 02 // SIGNATURE CAPABILITIES ]</span>
-          </span>
-        </div>
-
-        {/* Feature Cards Mount Area */}
+        {/* Large Semi-Transparent Dark Glass Editorial Panel on Left Side */}
         <div
-          ref={featureContainerRef}
+          className="cinematic-editorial-panel"
           style={{
-            position: 'relative',
-            width: '100%',
-            maxWidth: '560px',
-            minHeight: '360px',
+            position: 'absolute',
+            left: 'clamp(1.75rem, 4vw, 4.5rem)',
+            top: '50%',
+            transform: 'translateY(-50%)',
+            width: 'clamp(460px, 36vw, 680px)',
+            borderRadius: '26px',
+            background:
+              'linear-gradient(135deg, rgba(20, 15, 32, 0.24) 0%, rgba(10, 8, 18, 0.18) 100%)',
+            backdropFilter: 'blur(4px) saturate(115%)',
+            WebkitBackdropFilter: 'blur(4px) saturate(115%)',
+            border: '1px solid rgba(230, 215, 255, 0.14)',
+            boxShadow:
+              '0 16px 40px rgba(0, 0, 0, 0.32), 0 0 20px rgba(168, 85, 247, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.14)',
+            padding: 'clamp(2rem, 2.8vw, 3rem)',
             pointerEvents: 'auto',
-          }}
-        >
-          {CINEMATIC_FEATURES.map((feature, idx) => (
-            <FeatureContent
-              key={feature.id}
-              feature={feature}
-              dataIndex={idx}
-            />
-          ))}
-        </div>
-
-        {/* Bottom Status / Progress Bar */}
-        <div
-          style={{
+            boxSizing: 'border-box',
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            pointerEvents: 'auto',
-            borderTop: '1px solid var(--border-subtle)',
-            paddingTop: '1.25rem',
+            flexDirection: 'column',
+            zIndex: 15,
+            transition: 'border-color 300ms ease, box-shadow 300ms ease',
           }}
         >
-          <ProgressIndicator activeIndex={activeIndex} progress={progress} />
-
+          {/* Stable Inner Container for Seamless Feature Step Transitions */}
           <div
+            ref={featureContainerRef}
             style={{
-              display: 'none',
-              alignItems: 'center',
-              gap: '0.65rem',
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.72rem',
-              letterSpacing: '0.14em',
-              textTransform: 'uppercase',
-              color: 'var(--text-muted)',
+              position: 'relative',
+              width: '100%',
+              minHeight: 'clamp(350px, 45vh, 410px)',
             }}
-            className="scroll-indicator-text"
           >
-            <span>TIMELINE SCRUB ACTIVE</span>
-            <span>&bull;</span>
-            <span>STOP SCROLL TO FREEZE</span>
+            {CINEMATIC_FEATURES.map((feature, idx) => (
+              <FeatureContent
+                key={feature.id}
+                feature={feature}
+                dataIndex={idx}
+              />
+            ))}
           </div>
         </div>
+
+        {/* Small Translucent Premium Kryptic Banner on Bottom-Right */}
+        <a
+          href="#contact"
+          onClick={(e) => {
+            e.preventDefault();
+            const contactEl = document.getElementById('contact');
+            if (contactEl) {
+              contactEl.scrollIntoView({ behavior: 'smooth' });
+            }
+          }}
+          className="kryptic-brand-banner"
+          style={{
+            position: 'absolute',
+            right: 'clamp(2rem, 4.5vw, 4.5rem)',
+            bottom: 'clamp(2.5rem, 5vh, 4rem)',
+            backgroundColor: 'rgba(14, 10, 22, 0.54)',
+            backdropFilter: 'blur(22px) saturate(140%)',
+            WebkitBackdropFilter: 'blur(22px) saturate(140%)',
+            border: '1px solid rgba(168, 85, 247, 0.28)',
+            borderRadius: '22px',
+            boxShadow:
+              '0 20px 50px rgba(0, 0, 0, 0.7), 0 0 32px rgba(147, 51, 234, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 18px rgba(168, 85, 247, 0.06)',
+            padding: '0.95rem 1.4rem 0.95rem 1.1rem',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '1.15rem',
+            textDecoration: 'none',
+            pointerEvents: 'auto',
+            zIndex: 15,
+            cursor: 'pointer',
+            transition:
+              'transform 240ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1), border-color 240ms ease',
+          }}
+          aria-label="Let's Build Your Next Campaign"
+        >
+          {/* Chrome KS Monogram Badge */}
+          <div
+            style={{
+              width: '56px',
+              height: '56px',
+              borderRadius: '14px',
+              backgroundColor: 'rgba(24, 17, 40, 0.7)',
+              border: '1px solid rgba(168, 85, 247, 0.32)',
+              boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 16px rgba(0, 0, 0, 0.45)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <KsLogo size={34} />
+          </div>
+
+          {/* Compact Branded Editorial Copy */}
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '0.18rem',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.45rem',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.64rem',
+                fontWeight: 700,
+                letterSpacing: '0.18em',
+                textTransform: 'uppercase',
+                color: 'rgba(255, 255, 255, 0.55)',
+              }}
+            >
+              <span>TIMELINE SCRUB ACTIVE</span>
+              <span style={{ color: 'var(--accent)', fontSize: '0.8rem', lineHeight: 1 }}>•</span>
+            </div>
+
+            <div
+              style={{
+                fontFamily: 'var(--font-sans)',
+                fontSize: '1.24rem',
+                fontWeight: 700,
+                letterSpacing: '-0.015em',
+                color: '#ffffff',
+                lineHeight: 1.15,
+              }}
+            >
+              Let&apos;s Build
+            </div>
+
+            <div
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.64rem',
+                fontWeight: 600,
+                letterSpacing: '0.18em',
+                textTransform: 'uppercase',
+                color: 'rgba(255, 255, 255, 0.68)',
+              }}
+            >
+              YOUR NEXT CAMPAIGN
+            </div>
+          </div>
+
+          {/* Circular Arrow Action Interaction */}
+          <div
+            className="banner-arrow-btn"
+            style={{
+              width: '42px',
+              height: '42px',
+              borderRadius: '50%',
+              border: '1.5px solid rgba(192, 132, 252, 0.48)',
+              backgroundColor: 'rgba(168, 85, 247, 0.1)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#e9d5ff',
+              flexShrink: 0,
+              marginLeft: '0.35rem',
+              transition: 'all 200ms ease',
+            }}
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              style={{ transition: 'transform 200ms ease' }}
+            >
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </div>
+        </a>
       </div>
 
       <style jsx>{`
-        @media (min-width: 768px) {
-          .scroll-indicator-text {
-            display: flex !important;
+        .kryptic-brand-banner:hover {
+          transform: translateY(-2px);
+          border-color: rgba(192, 132, 252, 0.5) !important;
+          box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 35px rgba(168, 85, 247, 0.24),
+            inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+        }
+        .kryptic-brand-banner:hover .banner-arrow-btn {
+          background-color: rgba(168, 85, 247, 0.28) !important;
+          border-color: rgba(192, 132, 252, 0.8) !important;
+          color: #ffffff !important;
+          box-shadow: 0 0 14px rgba(168, 85, 247, 0.5) !important;
+        }
+        .kryptic-brand-banner:hover .banner-arrow-btn svg {
+          transform: translateX(2px);
+        }
+
+        @media (max-width: 1024px) {
+          .cinematic-editorial-panel {
+            width: clamp(380px, 44vw, 520px) !important;
+            left: clamp(1.25rem, 3vw, 2.5rem) !important;
+            padding: 1.75rem 2rem !important;
+          }
+          .kryptic-brand-banner {
+            right: clamp(1.25rem, 3vw, 2.5rem) !important;
+            bottom: clamp(1.5rem, 3vh, 2.5rem) !important;
+          }
+        }
+
+        @media (max-width: 768px) {
+          .cinematic-editorial-panel {
+            position: absolute !important;
+            left: 1rem !important;
+            right: 1rem !important;
+            top: auto !important;
+            bottom: 1.25rem !important;
+            transform: none !important;
+            width: auto !important;
+            max-width: 100% !important;
+            border-radius: 20px !important;
+            padding: 1.25rem 1.25rem !important;
+            background: linear-gradient(135deg, rgba(18, 13, 30, 0.35) 0%, rgba(9, 7, 16, 0.28) 100%) !important;
+            backdrop-filter: blur(8px) saturate(120%) !important;
+            -webkit-backdrop-filter: blur(8px) saturate(120%) !important;
+          }
+          .cinematic-editorial-panel :global(h2) {
+            font-size: clamp(1.4rem, 6vw, 1.85rem) !important;
+            letter-spacing: -0.01em !important;
+            margin-bottom: 0.65rem !important;
+          }
+          .cinematic-editorial-panel :global(p) {
+            font-size: 0.82rem !important;
+            line-height: 1.5 !important;
+            margin-bottom: 0.85rem !important;
+          }
+          .cinematic-editorial-panel :global(.deliverables-grid) {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 0.4rem 0.6rem !important;
+          }
+          .kryptic-brand-banner {
+            display: none !important;
+          }
+        }
+        @media (max-width: 480px) {
+          .cinematic-editorial-panel :global(.deliverables-grid) {
+            grid-template-columns: 1fr !important;
+            gap: 0.35rem !important;
           }
         }
       `}</style>
     </section>
   );
 };
+
+

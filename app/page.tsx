@@ -2,10 +2,10 @@
 
 import React from 'react';
 import { useLenis } from '@/hooks/useLenis';
-import { Navigation } from '@/components/navigation/Navigation';
 import { Hero } from '@/sections/Hero';
 import { CinematicExperience } from '@/components/cinematic/CinematicExperience';
-import { Services } from '@/sections/Services';
+import { BrandsMotionStrip } from '@/components/ui/BrandsMotionStrip';
+import { ServicesGrid } from '@/components/sections/services-grid';
 import { Work } from '@/sections/Work';
 import { About } from '@/sections/About';
 import { Contact } from '@/sections/Contact';
@@ -17,11 +17,11 @@ export default function Home() {
 
   return (
     <>
-      <Navigation />
       <main id="main-content">
         <Hero />
         <CinematicExperience />
-        <Services />
+        <BrandsMotionStrip />
+        <ServicesGrid />
         <Work />
         <About />
         <Contact />

@@ -1,8 +1,16 @@
 /**
  * HeroFrameManager
- * 
- * Progressive, prioritized frame loader with a bounded LRU memory cache
- * for the 100-frame 1080p PNG commercial shot (ezgif-frame-001.png to ezgif-frame-100.png).
+ *
+ * Progressive, prioritized frame loader with a strictly bounded LRU memory cache
+ * and controlled concurrency for the continuous 262-frame 1080p PNG commercial shot
+ * (ezgif-frame-001.png to ezgif-frame-262.png).
+ *
+ * Optimizations:
+ * 1. Bounded memory cache (default: 20 frames ≈ 165 MB decoded max, avoiding 1.5GB+ OOM spikes).
+ * 2. Proper bitmap eviction with explicit `img.src = ''` detachment.
+ * 3. Controlled concurrency queue (maximum 4 simultaneous image downloads).
+ * 4. Stale request pruning: frames outside the active scrub window are cancelled.
+ * 5. Nearest-frame fallback to ensure canvas never flashes or blanks out.
  */
 
 export interface HeroFrameManagerOptions {
@@ -16,6 +24,10 @@ export interface HeroFrameManagerOptions {
   onFrameLoaded?: (index: number) => void;
 }
 
+const DEFAULT_CACHE_LIMIT = 20;
+const MAX_CONCURRENT_LOADS = 4;
+const STALE_QUEUE_DISTANCE = 12;
+
 export class HeroFrameManager {
   public readonly totalFrames: number;
   private readonly basePath: string;
@@ -25,7 +37,8 @@ export class HeroFrameManager {
   private readonly cacheLimit: number;
 
   private cache: Map<number, HTMLImageElement> = new Map();
-  private loadingSet: Set<number> = new Set();
+  private inFlightMap: Map<number, HTMLImageElement> = new Map();
+  private loadQueue: number[] = [];
   private failedSet: Set<number> = new Set();
   private currentActiveIndex: number = 0;
   private onInitialFrameReady?: () => void;
@@ -33,16 +46,16 @@ export class HeroFrameManager {
   private isDestroyed: boolean = false;
 
   constructor(options: HeroFrameManagerOptions = {}) {
-    this.totalFrames = options.totalFrames ?? 100;
+    this.totalFrames = options.totalFrames ?? 262;
     this.basePath = options.basePath ?? '/frames';
     this.filePrefix = options.filePrefix ?? 'ezgif-frame-';
     this.fileExtension = options.fileExtension ?? '.png';
     this.padLength = options.padLength ?? 3;
-    this.cacheLimit = options.cacheLimit ?? 26; // Bounded cache: ~200MB uncompressed footprint
+    this.cacheLimit = options.cacheLimit ?? DEFAULT_CACHE_LIMIT;
     this.onInitialFrameReady = options.onInitialFrameReady;
     this.onFrameLoaded = options.onFrameLoaded;
 
-    // Load first frame immediately
+    // Load initial poster frame immediately
     this.loadFirstFrame();
   }
 
@@ -55,22 +68,120 @@ export class HeroFrameManager {
   }
 
   /**
-   * Eagerly loads frame 0 so the hero background renders immediately on mount.
+   * Eagerly loads frame 0 so the canvas renders immediately on mount,
+   * then gently warms up the next 3 frames.
    */
   private loadFirstFrame(): void {
     if (typeof window === 'undefined') return;
 
-    this.loadSingleFrame(0).then((img) => {
+    this.requestFrame(0, true).then((img) => {
       if (img && !this.isDestroyed) {
         this.onInitialFrameReady?.();
+        // Warm up initial adjacent frames
+        for (let i = 1; i <= 3; i++) {
+          this.queueFrame(i);
+        }
       }
     });
   }
 
   /**
-   * Load a single frame and place it in bounded cache upon completion.
+   * Public request to load a frame and place in cache.
    */
   public loadSingleFrame(index: number): Promise<HTMLImageElement | null> {
+    return this.requestFrame(index, false);
+  }
+
+  /**
+   * Queue a frame for bounded loading.
+   */
+  private queueFrame(index: number): void {
+    if (this.isDestroyed) return;
+    const clamped = Math.max(0, Math.min(this.totalFrames - 1, index));
+
+    if (this.cache.has(clamped) || this.inFlightMap.has(clamped) || this.failedSet.has(clamped)) {
+      return;
+    }
+
+    if (!this.loadQueue.includes(clamped)) {
+      this.loadQueue.push(clamped);
+    }
+
+    this.processQueue();
+  }
+
+  /**
+   * Process the download queue respecting concurrency limits.
+   */
+  private processQueue(): void {
+    if (this.isDestroyed || this.inFlightMap.size >= MAX_CONCURRENT_LOADS || this.loadQueue.length === 0) {
+      return;
+    }
+
+    // Prune stale queue items that drifted far away from user position
+    this.loadQueue = this.loadQueue.filter((idx) => {
+      const dist = Math.abs(idx - this.currentActiveIndex);
+      return idx === 0 || dist <= STALE_QUEUE_DISTANCE;
+    });
+
+    while (this.inFlightMap.size < MAX_CONCURRENT_LOADS && this.loadQueue.length > 0) {
+      // Sort remaining queue items by proximity to current active index
+      this.loadQueue.sort(
+        (a, b) => Math.abs(a - this.currentActiveIndex) - Math.abs(b - this.currentActiveIndex)
+      );
+
+      const nextIndex = this.loadQueue.shift();
+      if (nextIndex !== undefined) {
+        this.startImageLoad(nextIndex);
+      }
+    }
+  }
+
+  /**
+   * Execute an image load with lifecycle management.
+   */
+  private startImageLoad(index: number): void {
+    if (this.isDestroyed || this.cache.has(index) || this.inFlightMap.has(index)) {
+      return;
+    }
+
+    const img = new Image();
+    this.inFlightMap.set(index, img);
+
+    const cleanup = () => {
+      this.inFlightMap.delete(index);
+      this.processQueue();
+    };
+
+    img.onload = () => {
+      if (this.isDestroyed) {
+        img.onload = null;
+        img.onerror = null;
+        img.src = '';
+        cleanup();
+        return;
+      }
+
+      this.cache.set(index, img);
+      this.evictFarthestFrames();
+      this.onFrameLoaded?.(index);
+      cleanup();
+    };
+
+    img.onerror = () => {
+      this.failedSet.add(index);
+      img.onload = null;
+      img.onerror = null;
+      cleanup();
+    };
+
+    img.src = this.getFrameUrl(index);
+  }
+
+  /**
+   * Immediate promise-based frame request (used for target frame or initial frame).
+   */
+  private requestFrame(index: number, isHighPriority: boolean): Promise<HTMLImageElement | null> {
     if (this.isDestroyed) return Promise.resolve(null);
 
     const clamped = Math.max(0, Math.min(this.totalFrames - 1, index));
@@ -79,51 +190,29 @@ export class HeroFrameManager {
       return Promise.resolve(this.cache.get(clamped)!);
     }
 
-    if (this.loadingSet.has(clamped) || this.failedSet.has(clamped)) {
+    if (this.failedSet.has(clamped)) {
       return Promise.resolve(null);
     }
 
-    this.loadingSet.add(clamped);
-    const url = this.getFrameUrl(clamped);
-
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.src = url;
-
-      const handleSuccess = () => {
-        if (this.isDestroyed) {
-          resolve(null);
-          return;
-        }
-        this.loadingSet.delete(clamped);
-        this.cache.set(clamped, img);
-        this.evictFarthestFrames();
-        this.onFrameLoaded?.(clamped);
-        resolve(img);
-      };
-
-      img.onload = () => {
-        handleSuccess();
-      };
-
-      img.onerror = () => {
-        this.loadingSet.delete(clamped);
-        this.failedSet.add(clamped);
-        resolve(null);
-      };
-
-      // If decode is supported, attempt decode to warm up GPU cache
-      if (typeof img.decode === 'function') {
-        img.decode().catch(() => {
-          // Non-fatal if decode fails or image is already processed
-        });
+    if (isHighPriority) {
+      // Move to front of queue or start immediately if slots available
+      const existingIdx = this.loadQueue.indexOf(clamped);
+      if (existingIdx !== -1) {
+        this.loadQueue.splice(existingIdx, 1);
       }
-    });
+      this.loadQueue.unshift(clamped);
+      this.processQueue();
+    } else {
+      this.queueFrame(clamped);
+    }
+
+    // Return current image from cache if available, or wait for next load
+    return Promise.resolve(this.cache.get(clamped) || null);
   }
 
   /**
    * Returns the exact image if loaded, or the nearest available frame
-   * to guarantee the canvas is NEVER blank.
+   * to guarantee the canvas is NEVER blank or flashing.
    */
   public getNearestLoadedImage(targetIndex: number): HTMLImageElement | null {
     const clamped = Math.max(0, Math.min(this.totalFrames - 1, targetIndex));
@@ -133,7 +222,10 @@ export class HeroFrameManager {
       return this.cache.get(clamped)!;
     }
 
-    // Find nearest already-loaded frame
+    // Request target frame with high priority
+    this.requestFrame(clamped, true);
+
+    // Find nearest already-loaded frame in cache
     let nearestIndex = -1;
     let minDistance = Infinity;
 
@@ -154,74 +246,106 @@ export class HeroFrameManager {
 
   /**
    * Preload a directional window of frames around the current index.
-   * Prioritizes frames in the direction of travel (down vs up).
+   * Prioritizes forward frames in direction of scrub with bounded radius.
    */
-  public preloadWindow(currentIndex: number, velocity: number = 0, radius: number = 7): void {
+  public preloadWindow(currentIndex: number, velocity: number = 0, customRadius?: number): void {
     if (typeof window === 'undefined' || this.isDestroyed) return;
 
     this.currentActiveIndex = currentIndex;
-    const targets: number[] = [];
 
-    // Current target frame has highest priority
-    targets.push(currentIndex);
+    // Compact bounded radius (max 6-8 frames forward, 2-3 frames backward)
+    const forwardRadius = customRadius ?? (Math.abs(velocity) > 1000 ? 7 : 5);
+    const backwardRadius = 2;
+
+    const targets: number[] = [currentIndex];
 
     if (velocity >= 0) {
-      // Scrolling down: prioritize forward frames first
-      for (let i = 1; i <= radius; i++) {
+      // Scrolling down: prioritize forward sequence
+      for (let i = 1; i <= forwardRadius; i++) {
         if (currentIndex + i < this.totalFrames) targets.push(currentIndex + i);
+      }
+      for (let i = 1; i <= backwardRadius; i++) {
         if (currentIndex - i >= 0) targets.push(currentIndex - i);
       }
     } else {
-      // Scrolling up: prioritize backward frames first
-      for (let i = 1; i <= radius; i++) {
+      // Scrolling up: prioritize backward sequence
+      for (let i = 1; i <= forwardRadius; i++) {
         if (currentIndex - i >= 0) targets.push(currentIndex - i);
+      }
+      for (let i = 1; i <= backwardRadius; i++) {
         if (currentIndex + i < this.totalFrames) targets.push(currentIndex + i);
       }
     }
 
-    targets.forEach((idx) => {
-      if (!this.cache.has(idx) && !this.loadingSet.has(idx) && !this.failedSet.has(idx)) {
-        this.loadSingleFrame(idx);
-      }
-    });
+    // Queue targets with bounded concurrency
+    for (const target of targets) {
+      this.queueFrame(target);
+    }
+
+    this.processQueue();
   }
 
   /**
    * Bounded cache management:
-   * Evicts frames that are farthest from the user's current scroll position.
+   * Evicts frames that are farthest from the user's current scroll position,
+   * safeguarding frame 0 (baseline fallback).
+   *
+   * Crucially clears `img.src = ''` to ensure browser GC frees backing bitmaps.
    */
   private evictFarthestFrames(): void {
-    if (this.cache.size <= this.cacheLimit) return;
+    while (this.cache.size > this.cacheLimit) {
+      const current = this.currentActiveIndex;
+      let farthestIndex = -1;
+      let maxDistance = -1;
 
-    const current = this.currentActiveIndex;
+      for (const index of this.cache.keys()) {
+        // Never evict frame 0 (universal poster fallback)
+        if (index === 0) continue;
 
-    // Find the cached frame with the largest distance from current active frame
-    let farthestIndex = -1;
-    let maxDistance = -1;
-
-    for (const index of this.cache.keys()) {
-      // Never evict frame 0 (safe baseline fallback)
-      if (index === 0) continue;
-
-      const dist = Math.abs(index - current);
-      if (dist > maxDistance) {
-        maxDistance = dist;
-        farthestIndex = index;
+        const dist = Math.abs(index - current);
+        if (dist > maxDistance) {
+          maxDistance = dist;
+          farthestIndex = index;
+        }
       }
-    }
 
-    if (farthestIndex !== -1) {
-      this.cache.delete(farthestIndex);
+      if (farthestIndex !== -1) {
+        const evictedImg = this.cache.get(farthestIndex);
+        if (evictedImg) {
+          evictedImg.onload = null;
+          evictedImg.onerror = null;
+          // Critical: detaching `src` allows the browser to reclaim decoded bitmap memory
+          evictedImg.src = '';
+        }
+        this.cache.delete(farthestIndex);
+      } else {
+        break;
+      }
     }
   }
 
   /**
-   * Clean up all loaded frame references.
+   * Clean up all loaded frame references and cancel pending downloads.
    */
   public destroy(): void {
     this.isDestroyed = true;
+    this.loadQueue = [];
+
+    // Cancel in-flight images
+    for (const img of this.inFlightMap.values()) {
+      img.onload = null;
+      img.onerror = null;
+      img.src = '';
+    }
+    this.inFlightMap.clear();
+
+    // Release cached images
+    for (const img of this.cache.values()) {
+      img.onload = null;
+      img.onerror = null;
+      img.src = '';
+    }
     this.cache.clear();
-    this.loadingSet.clear();
     this.failedSet.clear();
   }
 }

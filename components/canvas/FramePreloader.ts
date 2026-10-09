@@ -129,12 +129,20 @@ export class FramePreloader {
    * Maintain cache within memory limits using LRU strategy
    */
   private manageCacheSize(): void {
-    if (this.cache.size >= this.cacheLimit) {
+    while (this.cache.size >= this.cacheLimit) {
       // Remove oldest inserted keys
       const iterator = this.cache.keys();
       const firstKey = iterator.next().value;
       if (firstKey !== undefined) {
+        const evictedImg = this.cache.get(firstKey);
+        if (evictedImg) {
+          evictedImg.onload = null;
+          evictedImg.onerror = null;
+          evictedImg.src = '';
+        }
         this.cache.delete(firstKey);
+      } else {
+        break;
       }
     }
   }
@@ -143,9 +151,19 @@ export class FramePreloader {
    * Clean up all loaded frame resources
    */
   public destroy(): void {
+    for (const img of this.cache.values()) {
+      img.onload = null;
+      img.onerror = null;
+      img.src = '';
+    }
     this.cache.clear();
     this.loadingSet.clear();
     this.failedIndices.clear();
-    this.posterImage = null;
+    if (this.posterImage) {
+      this.posterImage.onload = null;
+      this.posterImage.onerror = null;
+      this.posterImage.src = '';
+      this.posterImage = null;
+    }
   }
 }

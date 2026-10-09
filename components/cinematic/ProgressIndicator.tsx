@@ -5,51 +5,79 @@ import { CINEMATIC_FEATURES } from '@/data/features';
 
 interface ProgressIndicatorProps {
   activeIndex: number;
-  progress: number;
+  currentFrame?: number;
+  progress?: number;
+  totalFrames?: number;
 }
 
 export const ProgressIndicator: React.FC<ProgressIndicatorProps> = ({
   activeIndex,
-  progress,
+  currentFrame,
+  progress = 0,
+  totalFrames = 262,
 }) => {
+  const currentFeature = CINEMATIC_FEATURES[activeIndex] || CINEMATIC_FEATURES[0];
+  const frameNum = currentFrame !== undefined
+    ? currentFrame + 1
+    : Math.round(progress * (totalFrames - 1)) + 1;
+  const formattedFrame = String(Math.min(totalFrames, Math.max(1, frameNum))).padStart(3, '0');
+
+
   return (
     <div
       style={{
         display: 'flex',
         alignItems: 'center',
-        gap: '1.75rem',
-        padding: '0.85rem 1.5rem',
-        backgroundColor: 'rgba(11, 11, 14, 0.75)',
-        backdropFilter: 'blur(16px)',
-        border: '1px solid var(--border-light)',
-        borderRadius: '1px',
+        gap: '1.25rem',
+        pointerEvents: 'auto',
       }}
-      aria-label={`Step ${activeIndex + 1} of ${CINEMATIC_FEATURES.length}`}
+      aria-label={`Frame ${formattedFrame} of ${totalFrames} — ${currentFeature.title}`}
     >
-      {/* Step Readout */}
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.35rem' }}>
+      {/* Frame Timecode Readout */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+        <span
+          style={{
+            width: '6px',
+            height: '6px',
+            borderRadius: '1px',
+            backgroundColor: 'var(--accent)',
+            boxShadow: '0 0 8px var(--accent)',
+            display: 'inline-block',
+          }}
+        />
         <span
           style={{
             fontFamily: 'var(--font-mono)',
+            fontSize: '0.75rem',
             fontWeight: 700,
-            fontSize: '0.95rem',
+            letterSpacing: '0.14em',
             color: 'var(--text-primary)',
+            textTransform: 'uppercase',
           }}
         >
-          0{activeIndex + 1}
-        </span>
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-          / 0{CINEMATIC_FEATURES.length}
+          FRAME {formattedFrame} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>/ {totalFrames}</span>
         </span>
       </div>
 
-      {/* Segmented Scrub Track */}
+      {/* Subtle Divider */}
+      <span
+        style={{
+          width: '1px',
+          height: '14px',
+          backgroundColor: 'var(--border-subtle)',
+          display: 'inline-block',
+        }}
+        aria-hidden="true"
+      />
+
+      {/* Segmented Scrub Track (Hairline, unboxed) */}
       <div
         style={{
           display: 'flex',
-          gap: '5px',
+          gap: '4px',
           alignItems: 'center',
         }}
+        aria-hidden="true"
       >
         {CINEMATIC_FEATURES.map((feat, idx) => {
           const isActive = idx === activeIndex;
@@ -59,15 +87,15 @@ export const ProgressIndicator: React.FC<ProgressIndicatorProps> = ({
             <div
               key={feat.id}
               style={{
-                width: isActive ? '32px' : '10px',
+                width: isActive ? '24px' : '8px',
                 height: '2px',
                 backgroundColor: isActive
                   ? 'var(--accent-light)'
                   : isPassed
-                  ? 'rgba(255, 255, 255, 0.3)'
-                  : 'rgba(255, 255, 255, 0.1)',
-                transition: 'all 300ms cubic-bezier(0.16, 1, 0.3, 1)',
-                boxShadow: isActive ? '0 0 10px var(--accent-glow)' : 'none',
+                  ? 'rgba(168, 85, 247, 0.4)'
+                  : 'rgba(255, 255, 255, 0.15)',
+                transition: 'all 250ms ease-out',
+                boxShadow: isActive ? '0 0 8px var(--accent-glow)' : 'none',
               }}
             />
           );
@@ -79,18 +107,19 @@ export const ProgressIndicator: React.FC<ProgressIndicatorProps> = ({
         style={{
           fontFamily: 'var(--font-mono)',
           fontSize: '0.72rem',
-          fontWeight: 700,
+          fontWeight: 600,
           letterSpacing: '0.14em',
-          color: 'var(--text-secondary)',
+          color: 'var(--accent-light)',
           textTransform: 'uppercase',
-          maxWidth: '160px',
+          maxWidth: '180px',
           whiteSpace: 'nowrap',
           overflow: 'hidden',
           textOverflow: 'ellipsis',
         }}
       >
-        {CINEMATIC_FEATURES[activeIndex]?.title}
+        {currentFeature.title}
       </span>
     </div>
   );
 };
+

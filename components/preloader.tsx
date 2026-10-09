@@ -52,19 +52,90 @@ export default function Preloader() {
       }
     }
 
+    // Check if user already saw preloader in this browsing session
+    const hasSeenPreloader = typeof window !== 'undefined' && sessionStorage.getItem('ks_preloader_seen') === 'true';
+    if (hasSeenPreloader) {
+      document.documentElement.setAttribute('data-preloader', 'done');
+      window.dispatchEvent(new Event('preloader:done'));
+      setDone(true);
+      return;
+    }
+
     const prevOverflow = document.documentElement.style.overflow;
     document.documentElement.style.overflow = 'hidden';
     window.scrollTo(0, 0);
 
-    let loaded = document.readyState === 'complete';
+    let windowLoaded = document.readyState === 'complete';
     let fontsReady = false;
+    let heroImageReady = false;
+    let heroVideosReady = false;
+
     const onLoad = () => {
-      loaded = true;
+      windowLoaded = true;
     };
-    if (!loaded) window.addEventListener('load', onLoad);
-    document.fonts.ready.then(() => {
+    if (!windowLoaded) {
+      window.addEventListener('load', onLoad);
+    }
+
+    // 1. Fonts readiness
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        fontsReady = true;
+      }).catch(() => {
+        fontsReady = true;
+      });
+    } else {
       fontsReady = true;
+    }
+
+    // 2. Critical hero image and initial canvas frame decode
+    const preloadImg = (src: string): Promise<void> => {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.src = src;
+        if (img.complete) {
+          if (typeof img.decode === 'function') {
+            img.decode().then(() => resolve()).catch(() => resolve());
+          } else {
+            resolve();
+          }
+        } else {
+          img.onload = () => {
+            if (typeof img.decode === 'function') {
+              img.decode().then(() => resolve()).catch(() => resolve());
+            } else {
+              resolve();
+            }
+          };
+          img.onerror = () => resolve();
+        }
+      });
+    };
+
+    Promise.all([
+      preloadImg('/images/hero/neon_stage.jpg'),
+      preloadImg('/frames/ezgif-frame-001.png'),
+    ]).then(() => {
+      heroImageReady = true;
+    }).catch(() => {
+      heroImageReady = true;
     });
+
+    // 3. Critical hero videos readiness (verify canplay / enough buffered data)
+    const checkVideosReady = () => {
+      const heroVideoElements = Array.from(document.querySelectorAll<HTMLVideoElement>('#hero video'));
+      if (heroVideoElements.length === 0) {
+        return true;
+      }
+      return heroVideoElements.every((v) => v.readyState >= 2 || v.error !== null);
+    };
+
+    const videoCheckInterval = setInterval(() => {
+      if (checkVideosReady()) {
+        heroVideosReady = true;
+        clearInterval(videoCheckInterval);
+      }
+    }, 150);
 
     const start = performance.now();
     let raf = 0;
@@ -90,6 +161,7 @@ export default function Preloader() {
 
     const finish = () => {
       finishing = true;
+      clearInterval(videoCheckInterval);
       timeout = setTimeout(() => {
         overlay.style.transition = 'opacity 600ms ease';
         overlay.style.opacity = '0';
@@ -100,22 +172,35 @@ export default function Preloader() {
         timeout = setTimeout(() => {
           document.documentElement.style.overflow = prevOverflow;
           document.documentElement.setAttribute('data-preloader', 'done');
+          sessionStorage.setItem('ks_preloader_seen', 'true');
           window.dispatchEvent(new Event('preloader:done'));
           setDone(true);
         }, 600);
       }, 150);
     };
 
+    // Strict 10-second safety timeout
+    const SAFETY_TIMEOUT_MS = 10000;
+
     const tick = (now: number) => {
       const elapsed = now - start;
-      const ready = loaded && fontsReady;
+      const allAssetsReady = (windowLoaded || document.readyState === 'complete') && fontsReady && heroImageReady && (heroVideosReady || checkVideosReady());
+      const minDurationReached = elapsed >= duration;
+      const timedOut = elapsed >= SAFETY_TIMEOUT_MS;
+
       const tp = Math.min(elapsed / duration, 1);
       let p = easeInOutQuad(tp);
-      if (!ready && elapsed < MAX_WAIT) p = Math.min(p, 0.99);
-      else if (elapsed >= MAX_WAIT) p = 1;
+
+      if (!allAssetsReady && !timedOut) {
+        p = Math.min(p, 0.99);
+      } else if (minDurationReached && (allAssetsReady || timedOut)) {
+        p = 1;
+      }
+
       const n = Math.floor(p * 100);
       text.textContent = `/${n}`;
       draw(p);
+
       if (p >= 1 && !finishing) {
         finish();
         return;
@@ -126,6 +211,7 @@ export default function Preloader() {
 
     return () => {
       cancelAnimationFrame(raf);
+      clearInterval(videoCheckInterval);
       if (timeout) clearTimeout(timeout);
       window.removeEventListener('load', onLoad);
       document.documentElement.style.overflow = prevOverflow;

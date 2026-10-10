@@ -39,6 +39,16 @@ function formatDateTimeForDisplay(isoString: string, timeZone: string): string {
   }
 }
 
+export function escapeHtml(str?: string | null): string {
+  if (!str) return '';
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 // ==============================================================================
 // 1. OWNER NOTIFICATION EMAIL (New Booking Request)
 // ==============================================================================
@@ -46,6 +56,9 @@ export function buildOwnerNotificationHtml(booking: BookingRecord): string {
   const appUrl = getAppUrl();
   const adminUrl = `${appUrl}/admin?id=${booking.id}`;
   const formattedClientTime = formatDateTimeForDisplay(booking.start_time, booking.timezone);
+  const safeClientName = escapeHtml(booking.client_name);
+  const safeCompany = booking.client_company ? escapeHtml(booking.client_company) : null;
+  const safePurpose = escapeHtml(booking.purpose);
 
   return `
 <!DOCTYPE html>
@@ -66,7 +79,7 @@ export function buildOwnerNotificationHtml(booking: BookingRecord): string {
                 ACTION REQUIRED &bull; NEW BOOKING REQUEST
               </div>
               <h1 style="margin: 0; font-size: 24px; font-weight: 700; color: #ffffff; letter-spacing: -0.02em;">
-                Consultation Request: ${booking.client_name}
+                Consultation Request: ${safeClientName}
               </h1>
               <div style="margin-top: 8px; font-size: 13px; color: rgba(255, 255, 255, 0.6);">
                 Booking Reference: <span style="font-family: monospace; color: #ffffff; font-weight: 600;">${booking.booking_reference}</span>
@@ -82,8 +95,8 @@ export function buildOwnerNotificationHtml(booking: BookingRecord): string {
                   <td style="padding: 16px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.06);">
                     <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255, 255, 255, 0.45);">Client</div>
                     <div style="font-size: 15px; font-weight: 600; color: #ffffff; margin-top: 4px;">
-                      ${booking.client_name}
-                      ${booking.client_company ? `<span style="color: #c084fc; font-weight: normal;">(${booking.client_company})</span>` : ''}
+                      ${safeClientName}
+                      ${safeCompany ? `<span style="color: #c084fc; font-weight: normal;">(${safeCompany})</span>` : ''}
                     </div>
                     <div style="font-size: 13px; color: #a855f7; margin-top: 2px;">
                       <a href="mailto:${booking.client_email}" style="color: #c084fc; text-decoration: none;">${booking.client_email}</a>
@@ -105,7 +118,7 @@ export function buildOwnerNotificationHtml(booking: BookingRecord): string {
                   <td style="padding: 16px 20px;">
                     <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255, 255, 255, 0.45);">Discussion Purpose</div>
                     <div style="font-size: 14px; line-height: 1.5; color: rgba(255, 255, 255, 0.85); margin-top: 6px; font-style: italic;">
-                      &ldquo;${booking.purpose}&rdquo;
+                      &ldquo;${safePurpose}&rdquo;
                     </div>
                   </td>
                 </tr>
@@ -179,6 +192,8 @@ export function buildClientConfirmationHtml(
   meetLink?: string
 ): string {
   const formattedClientTime = formatDateTimeForDisplay(booking.start_time, booking.timezone);
+  const safeClientName = escapeHtml(booking.client_name);
+  const safePurpose = escapeHtml(booking.purpose);
 
   const meetSectionHtml = meetLink
     ? `
@@ -231,7 +246,7 @@ export function buildClientConfirmationHtml(
                 Your Session Is Scheduled
               </h1>
               <p style="margin: 10px 0 0; font-size: 14px; color: rgba(255, 255, 255, 0.7); line-height: 1.5;">
-                Hello ${booking.client_name}, your consultation request with Kryptic.studio has been approved.
+                Hello ${safeClientName}, your consultation request with Kryptic.studio has been approved.
               </p>
             </td>
           </tr>
@@ -255,7 +270,7 @@ export function buildClientConfirmationHtml(
                   <td style="padding: 16px 20px; border-top: 1px solid rgba(255, 255, 255, 0.06);">
                     <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: rgba(255, 255, 255, 0.45);">Discussion Topic</div>
                     <div style="font-size: 14px; color: rgba(255, 255, 255, 0.85); margin-top: 4px;">
-                      ${booking.purpose}
+                      ${safePurpose}
                     </div>
                   </td>
                 </tr>
@@ -333,6 +348,8 @@ export function buildClientDeclinedHtml(
 ): string {
   const appUrl = getAppUrl();
   const formattedClientTime = formatDateTimeForDisplay(booking.start_time, booking.timezone);
+  const safeClientName = escapeHtml(booking.client_name);
+  const safeReason = reason ? escapeHtml(reason) : '';
 
   return `
 <!DOCTYPE html>
@@ -362,18 +379,18 @@ export function buildClientDeclinedHtml(
           <tr>
             <td style="padding: 32px;">
               <p style="margin: 0 0 16px; font-size: 15px; line-height: 1.6; color: rgba(255, 255, 255, 0.85);">
-                Hello ${booking.client_name},
+                Hello ${safeClientName},
               </p>
               <p style="margin: 0 0 20px; font-size: 15px; line-height: 1.6; color: rgba(255, 255, 255, 0.7);">
                 Thank you for your interest in collaborating with Kryptic.studio. Unfortunately, we are unable to accommodate your requested consultation slot on <strong style="color: #ffffff;">${formattedClientTime}</strong>.
               </p>
 
               ${
-                reason
+                safeReason
                   ? `
               <div style="background-color: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 14px 18px; margin-bottom: 24px; font-size: 14px; color: rgba(255, 255, 255, 0.75);">
                 <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255, 255, 255, 0.45); margin-bottom: 4px;">Note from the team</div>
-                ${reason}
+                ${safeReason}
               </div>
               `
                   : ''

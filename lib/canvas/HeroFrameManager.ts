@@ -2,8 +2,8 @@
  * HeroFrameManager
  *
  * Progressive, prioritized frame loader with a strictly bounded LRU memory cache
- * and controlled concurrency for the continuous 262-frame 1080p PNG commercial shot
- * (ezgif-frame-001.png to ezgif-frame-262.png).
+ * and controlled concurrency for the continuous 262-frame 1080p WebP commercial shot
+ * (ezgif-frame-001.webp to ezgif-frame-262.webp).
  *
  * Optimizations:
  * 1. Bounded memory cache (default: 20 frames ≈ 165 MB decoded max, avoiding 1.5GB+ OOM spikes).

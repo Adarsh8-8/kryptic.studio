@@ -7,6 +7,8 @@ import {
   sendOwnerBookingNotificationEmail as sendResendOwnerNotification,
   sendClientBookingConfirmedEmail as sendResendClientConfirmed,
   sendClientBookingDeclinedEmail as sendResendClientDeclined,
+  escapeHtml,
+  sendOwnerContactMessageEmail,
 } from './resend';
 
 export interface EmailProviderStatus {
@@ -193,3 +195,59 @@ export async function sendClientBookingDeclined(
     error: 'No active email provider (Gmail API or Resend) is configured.',
   };
 }
+
+/**
+ * Sends notification email to admin when a new direct contact message is received.
+ * Safely HTML-escapes content, strips header injections, and fails soft if unconfigured.
+ */
+export async function sendAdminContactMessageNotification(
+  senderEmail: string,
+  message: string
+): Promise<SendEmailResult> {
+  const ownerEmail = process.env.OWNER_EMAIL || process.env.ADMIN_EMAIL;
+  if (!ownerEmail) {
+    return {
+      success: false,
+      error: 'Owner email (OWNER_EMAIL) is not configured in environment.',
+    };
+  }
+
+  const safeSender = escapeHtml(senderEmail);
+  const safeMessage = escapeHtml(message);
+  const cleanSubject = `[Kryptic Studio] New message from ${senderEmail.replace(/[\r\n]/g, '')}`;
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; padding: 24px; color: #111;">
+      <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 16px;">New Direct Contact Message</h2>
+      <p style="margin-bottom: 8px;"><strong>From:</strong> <a href="mailto:${safeSender}">${safeSender}</a></p>
+      <p style="margin-bottom: 8px;"><strong>Message:</strong></p>
+      <div style="background-color: #f7f7f9; border-left: 4px solid #a855f7; padding: 14px 18px; border-radius: 4px; font-size: 14px; line-height: 1.6; white-space: pre-wrap;">${safeMessage}</div>
+    </div>
+  `;
+
+  if (isGmailConfigured()) {
+    const res = await sendEmailViaGmail({
+      to: ownerEmail,
+      subject: cleanSubject,
+      html,
+      fromName: 'Kryptic Studio Messages',
+    });
+    if (res.success) return res;
+    console.warn('Gmail API failed for message notification, trying fallback:', res.error);
+  }
+
+  if (isResendConfigured()) {
+    const res = await sendOwnerContactMessageEmail(senderEmail, message);
+    return {
+      success: res.success,
+      messageId: res.messageId,
+      provider: 'resend',
+      error: res.error,
+    };
+  }
+
+  return {
+    success: false,
+    error: 'No active email provider configured for message notifications.',
+  };
+}
+

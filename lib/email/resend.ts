@@ -455,3 +455,40 @@ export async function sendClientBookingDeclinedEmail(
     return { success: false, error: err.message || 'Failed to send client declined email' };
   }
 }
+
+export async function sendOwnerContactMessageEmail(
+  senderEmail: string,
+  message: string
+): Promise<{ success: boolean; messageId?: string; error?: string }> {
+  const resend = getResendClient();
+  const ownerEmail = getOwnerEmail();
+  const safeSender = escapeHtml(senderEmail);
+  const safeMessage = escapeHtml(message);
+
+  if (!resend) {
+    return {
+      success: false,
+      error: 'Resend is not configured (RESEND_API_KEY missing).',
+    };
+  }
+
+  try {
+    const data = await resend.emails.send({
+      from: getFromEmail(),
+      to: ownerEmail,
+      subject: `[Kryptic Studio] New message from ${senderEmail.replace(/[\r\n]/g, '')}`,
+      html: `
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; padding: 24px; color: #111;">
+          <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 16px;">New Direct Contact Message</h2>
+          <p style="margin-bottom: 8px;"><strong>From:</strong> <a href="mailto:${safeSender}">${safeSender}</a></p>
+          <p style="margin-bottom: 8px;"><strong>Message:</strong></p>
+          <div style="background-color: #f7f7f9; border-left: 4px solid #a855f7; padding: 14px 18px; border-radius: 4px; font-size: 14px; line-height: 1.6; white-space: pre-wrap;">${safeMessage}</div>
+        </div>
+      `,
+    });
+    return { success: true, messageId: data.data?.id };
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Failed to send via Resend' };
+  }
+}
+

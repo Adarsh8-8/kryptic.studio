@@ -99,17 +99,17 @@ After running the script, verify that the database objects and security layers a
 3. Set `RESEND_API_KEY` in your `.env.local`.
 
 ### Step 3.2: Configure Sending Domain
-1. In Resend, go to **Domains** > **Add Domain** (`kryptic.studio`).
+1. In Resend, go to **Domains** > **Add Domain** (`yourdomain.com`).
 2. Add the generated DNS records (DKIM, SPF, MX) to your DNS registrar (Cloudflare, Namecheap, GoDaddy, etc.).
 3. Once verified, configure:
    ```env
-   RESEND_FROM_EMAIL=Kryptic Studio <bookings@kryptic.studio>
+   RESEND_FROM_EMAIL=Your Brand <verified-sender@example.com>
    ```
 4. For staging/local testing before DNS propagation, you can use:
    ```env
-   RESEND_FROM_EMAIL=Kryptic Studio <onboarding@resend.dev>
+   RESEND_FROM_EMAIL=Your Brand <test-sender@resend.dev>
    ```
-   *(Note: Resend's onboarding domain only sends to the email address registered with your Resend account).*
+   *(Note: Resend's test domain only sends to the email address registered with your Resend account).*
 
 ### Step 3.3: Set Owner Notification Address
 Set `OWNER_EMAIL` to the inbox where you want to receive new booking requests:

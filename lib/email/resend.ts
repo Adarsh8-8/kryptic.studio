@@ -14,7 +14,7 @@ function getAppUrl(): string {
 }
 
 function getFromEmail(): string {
-  return process.env.RESEND_FROM_EMAIL || 'Kryptic Studio <onboarding@resend.dev>';
+  return process.env.RESEND_FROM_EMAIL || 'Your Brand <notifications@resend.dev>';
 }
 
 function getOwnerEmail(): string {

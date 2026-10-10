@@ -45,6 +45,10 @@ export default function Preloader() {
     const text = textRef.current;
     if (!overlay || !wrap || !canvas || !text) return;
 
+    try {
+      performance.mark('preloader:start');
+    } catch {}
+
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
@@ -240,6 +244,8 @@ export default function Preloader() {
           document.documentElement.setAttribute('data-preloader', 'done');
           try {
             sessionStorage.setItem('ks_preloader_seen', 'true');
+            performance.mark('preloader:done');
+            performance.measure('preloader', 'preloader:start', 'preloader:done');
           } catch {}
           window.dispatchEvent(new Event('preloader:done'));
           setDone(true);

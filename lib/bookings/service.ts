@@ -113,6 +113,10 @@ export async function checkBookingConflict(
   return { hasConflict: false };
 }
 
+function stripHeaderCrLf(val: string): string {
+  return val.replace(/[\r\n]+/g, ' ').trim();
+}
+
 /**
  * Validates the visitor's booking request input.
  */
@@ -120,12 +124,30 @@ export function validateBookingInput(input: CreateBookingInput): { isValid: bool
   if (!input.client_name || !input.client_name.trim()) {
     return { isValid: false, error: 'Full name is required.' };
   }
-  if (!input.client_email || !input.client_email.trim() || !input.client_email.includes('@')) {
+  if (input.client_name.trim().length > 100) {
+    return { isValid: false, error: 'Full name must not exceed 100 characters.' };
+  }
+
+  const email = (input.client_email || '').trim();
+  if (!email || !email.includes('@') || email.length > 254) {
+    return { isValid: false, error: 'A valid email address is required (maximum 254 characters).' };
+  }
+  const atParts = email.split('@');
+  if (atParts.length !== 2 || !atParts[0] || !atParts[1] || /\s/.test(email)) {
     return { isValid: false, error: 'A valid email address is required.' };
   }
+
+  if (input.client_company && input.client_company.trim().length > 100) {
+    return { isValid: false, error: 'Company name must not exceed 100 characters.' };
+  }
+
   if (!input.purpose || !input.purpose.trim()) {
     return { isValid: false, error: 'Meeting purpose is required.' };
   }
+  if (input.purpose.trim().length > 1000) {
+    return { isValid: false, error: 'Meeting purpose must not exceed 1000 characters.' };
+  }
+
   const validDurations: DurationOption[] = [10, 15, 20, 30, 45, 60];
   if (!validDurations.includes(input.duration_minutes as DurationOption)) {
     return { isValid: false, error: 'Invalid duration. Options: 10, 15, 20, 30, 45, or 60 minutes.' };
@@ -165,9 +187,9 @@ export async function createBookingRequest(input: CreateBookingInput): Promise<B
   const newBooking: BookingRecord = {
     id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `b-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
     booking_reference: bookingReference,
-    client_name: input.client_name.trim(),
-    client_email: input.client_email.trim().toLowerCase(),
-    client_company: input.client_company?.trim() || null,
+    client_name: stripHeaderCrLf(input.client_name),
+    client_email: stripHeaderCrLf(input.client_email).toLowerCase(),
+    client_company: input.client_company ? stripHeaderCrLf(input.client_company) : null,
     purpose: input.purpose.trim(),
     duration_minutes: input.duration_minutes,
     start_time: new Date(input.start_time).toISOString(),

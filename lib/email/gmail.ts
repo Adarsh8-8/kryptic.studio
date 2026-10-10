@@ -29,13 +29,17 @@ export function buildRawMimeMessage({
   text,
   fromName = 'Kryptic Studio',
 }: SendEmailOptions): string {
+  const cleanTo = to.replace(/[\r\n]+/g, '').trim();
+  const cleanFromName = fromName.replace(/[\r\n]+/g, ' ').trim();
+  const cleanSubject = subject.replace(/[\r\n]+/g, ' ').trim();
+
   const fromEmail = process.env.OWNER_EMAIL || process.env.ADMIN_EMAIL || '';
   const fromHeader = fromEmail
-    ? `"${fromName}" <${fromEmail}>`
-    : `"${fromName}"`;
+    ? `"${cleanFromName}" <${fromEmail}>`
+    : `"${cleanFromName}"`;
 
   // Encode subject with UTF-8 base64
-  const encodedSubject = `=?UTF-8?B?${Buffer.from(subject, 'utf-8').toString('base64')}?=`;
+  const encodedSubject = `=?UTF-8?B?${Buffer.from(cleanSubject, 'utf-8').toString('base64')}?=`;
 
   const boundary = `kryptic_boundary_${Date.now()}_${Math.random().toString(36).substring(2)}`;
   const plainText = text || html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -49,7 +53,7 @@ export function buildRawMimeMessage({
   const lines = [
     `Date: ${new Date().toUTCString()}`,
     `From: ${fromHeader}`,
-    `To: <${to}>`,
+    `To: <${cleanTo}>`,
     `Subject: ${encodedSubject}`,
     'MIME-Version: 1.0',
     `Content-Type: multipart/alternative; boundary="${boundary}"`,

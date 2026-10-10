@@ -48,6 +48,23 @@ export default function AdminDashboardPage() {
   const [declineTarget, setDeclineTarget] = useState<BookingRecord | null>(null);
   const [declineReason, setDeclineReason] = useState('');
 
+  // Top-level Section State (Bookings vs Messages)
+  const [activeSection, setActiveSection] = useState<'bookings' | 'messages'>('bookings');
+
+  // Direct Messages state
+  interface AdminContactMessage {
+    id: string;
+    email: string;
+    message: string;
+    status: 'new' | 'read' | 'replied';
+    created_at: string;
+  }
+  const [messages, setMessages] = useState<AdminContactMessage[]>([]);
+  const [messagesTab, setMessagesTab] = useState<'all' | 'new' | 'read' | 'replied'>('all');
+  const [messageSearchQuery, setMessageSearchQuery] = useState('');
+  const [isLoadingMessages, setIsLoadingMessages] = useState(false);
+  const [updatingMessageId, setUpdatingMessageId] = useState<string | null>(null);
+
   // Integration Diagnostics state
   const [integrations, setIntegrations] = useState<{
     googleCalendar?: { configured: boolean; calendarId: string };
@@ -90,6 +107,25 @@ export default function AdminDashboardPage() {
     }
   }, []);
 
+  const fetchMessages = useCallback(async () => {
+    setIsLoadingMessages(true);
+    try {
+      const res = await fetch('/api/admin/messages');
+      if (res.status === 401) {
+        setIsAuthenticated(false);
+        return;
+      }
+      const data = await res.json();
+      if (data.success && Array.isArray(data.messages)) {
+        setMessages(data.messages);
+      }
+    } catch (err: any) {
+      console.error('Failed to load contact messages:', err);
+    } finally {
+      setIsLoadingMessages(false);
+    }
+  }, []);
+
   const checkAuthSession = useCallback(async () => {
     try {
       const res = await fetch('/api/admin/auth');
@@ -97,12 +133,13 @@ export default function AdminDashboardPage() {
       setIsAuthenticated(Boolean(data.authenticated));
       if (data.authenticated) {
         fetchBookings();
+        fetchMessages();
         fetchIntegrations();
       }
     } catch {
       setIsAuthenticated(false);
     }
-  }, [fetchBookings, fetchIntegrations]);
+  }, [fetchBookings, fetchMessages, fetchIntegrations]);
 
   // Check auth on mount
   useEffect(() => {
@@ -130,6 +167,8 @@ export default function AdminDashboardPage() {
 
       setIsAuthenticated(true);
       fetchBookings();
+      fetchMessages();
+      fetchIntegrations();
     } catch (err: any) {
       setAuthError(err.message || 'Login failed. Please try again.');
     } finally {
@@ -143,6 +182,7 @@ export default function AdminDashboardPage() {
     } finally {
       setIsAuthenticated(false);
       setBookings([]);
+      setMessages([]);
     }
   };
 
@@ -240,6 +280,57 @@ export default function AdminDashboardPage() {
       declined: bookings.filter((b) => b.status === 'declined').length,
     };
   }, [bookings]);
+
+  // Messages Filter & counts
+  const filteredMessages = useMemo(() => {
+    return messages.filter((m) => {
+      const matchesTab = messagesTab === 'all' ? true : m.status === messagesTab;
+      const q = messageSearchQuery.toLowerCase().trim();
+      const matchesQuery =
+        !q ||
+        m.email.toLowerCase().includes(q) ||
+        m.message.toLowerCase().includes(q);
+
+      return matchesTab && matchesQuery;
+    });
+  }, [messages, messagesTab, messageSearchQuery]);
+
+  const messageCounts = useMemo(() => {
+    return {
+      all: messages.length,
+      new: messages.filter((m) => m.status === 'new').length,
+      read: messages.filter((m) => m.status === 'read').length,
+      replied: messages.filter((m) => m.status === 'replied').length,
+    };
+  }, [messages]);
+
+  const unreadMessagesCount = messageCounts.new;
+
+  const handleUpdateMessageStatus = async (id: string, newStatus: 'new' | 'read' | 'replied') => {
+    setUpdatingMessageId(id);
+    setActionError('');
+    setActionSuccess('');
+    try {
+      const res = await fetch('/api/admin/messages', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, status: newStatus }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setMessages((prev) =>
+          prev.map((m) => (m.id === id ? { ...m, status: newStatus } : m))
+        );
+        setActionSuccess(`Message marked as ${newStatus}.`);
+      } else {
+        setActionError(data.error || 'Failed to update message status.');
+      }
+    } catch (err: any) {
+      setActionError('Network error updating message status.');
+    } finally {
+      setUpdatingMessageId(null);
+    }
+  };
 
   const formatDisplayTime = (isoString: string, timeZone: string) => {
     try {
@@ -431,12 +522,13 @@ export default function AdminDashboardPage() {
             <button
               onClick={() => {
                 fetchBookings();
+                fetchMessages();
                 fetchIntegrations();
               }}
-              disabled={isLoadingBookings}
+              disabled={isLoadingBookings || isLoadingMessages}
               style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', padding: '0.5rem 0.9rem', borderRadius: '8px', backgroundColor: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(255, 255, 255, 0.1)', color: '#ffffff', fontSize: '0.82rem', cursor: 'pointer' }}
             >
-              <RefreshCw size={14} className={isLoadingBookings ? 'animate-spin' : ''} />
+              <RefreshCw size={14} className={isLoadingBookings || isLoadingMessages ? 'animate-spin' : ''} />
               <span>Refresh</span>
             </button>
 
@@ -474,243 +566,503 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        {/* Stats Row */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
-          <div style={{ backgroundColor: 'rgba(14, 10, 22, 0.75)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '16px', padding: '1.25rem' }}>
-            <div style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.5)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Pending Reviews</div>
-            <div style={{ fontSize: '2rem', fontWeight: 700, color: '#f59e0b', marginTop: '0.25rem' }}>{counts.pending}</div>
-            <div style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.4)', marginTop: '0.2rem' }}>Awaiting studio confirmation</div>
-          </div>
+        {/* Bookings View Section */}
+        {activeSection === 'bookings' && (
+          <div>
+            {/* Stats Row */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
+              <div style={{ backgroundColor: 'rgba(14, 10, 22, 0.75)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '16px', padding: '1.25rem' }}>
+                <div style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.5)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Pending Reviews</div>
+                <div style={{ fontSize: '2rem', fontWeight: 700, color: '#f59e0b', marginTop: '0.25rem' }}>{counts.pending}</div>
+                <div style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.4)', marginTop: '0.2rem' }}>Awaiting studio confirmation</div>
+              </div>
 
-          <div style={{ backgroundColor: 'rgba(14, 10, 22, 0.75)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '16px', padding: '1.25rem' }}>
-            <div style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.5)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Confirmed Sessions</div>
-            <div style={{ fontSize: '2rem', fontWeight: 700, color: '#10b981', marginTop: '0.25rem' }}>{counts.confirmed}</div>
-            <div style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.4)', marginTop: '0.2rem' }}>Scheduled on Google Calendar</div>
-          </div>
+              <div style={{ backgroundColor: 'rgba(14, 10, 22, 0.75)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '16px', padding: '1.25rem' }}>
+                <div style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.5)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Confirmed Sessions</div>
+                <div style={{ fontSize: '2rem', fontWeight: 700, color: '#10b981', marginTop: '0.25rem' }}>{counts.confirmed}</div>
+                <div style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.4)', marginTop: '0.2rem' }}>Scheduled on Google Calendar</div>
+              </div>
 
-          <div style={{ backgroundColor: 'rgba(14, 10, 22, 0.75)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '16px', padding: '1.25rem' }}>
-            <div style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.5)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Total Submissions</div>
-            <div style={{ fontSize: '2rem', fontWeight: 700, color: '#c084fc', marginTop: '0.25rem' }}>{counts.all}</div>
-            <div style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.4)', marginTop: '0.2rem' }}>Lifetime requests recorded</div>
-          </div>
-        </div>
-
-        {/* Filter & Search Bar */}
-        <div style={{ backgroundColor: 'rgba(14, 10, 22, 0.8)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '16px', padding: '1rem', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
-          {/* Status Tabs */}
-          <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-            {[
-              { id: 'pending', label: 'Pending', count: counts.pending, color: '#f59e0b' },
-              { id: 'confirmed', label: 'Confirmed', count: counts.confirmed, color: '#10b981' },
-              { id: 'declined', label: 'Declined', count: counts.declined, color: '#ef4444' },
-              { id: 'all', label: 'All Requests', count: counts.all, color: '#c084fc' },
-            ].map((tab) => {
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id as any)}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.5rem',
-                    padding: '0.45rem 0.9rem',
-                    borderRadius: '8px',
-                    backgroundColor: active ? 'rgba(168, 85, 247, 0.18)' : 'transparent',
-                    border: active ? '1px solid rgba(192, 132, 252, 0.4)' : '1px solid transparent',
-                    color: active ? '#ffffff' : 'rgba(255, 255, 255, 0.65)',
-                    fontSize: '0.82rem',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    transition: 'all 150ms ease',
-                  }}
-                >
-                  <span>{tab.label}</span>
-                  <span style={{ fontSize: '0.72rem', padding: '1px 6px', borderRadius: '9999px', backgroundColor: active ? tab.color : 'rgba(255, 255, 255, 0.1)', color: active ? '#000000' : '#ffffff', fontWeight: 700 }}>
-                    {tab.count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Search Field */}
-          <div style={{ position: 'relative', minWidth: '260px' }}>
-            <Search size={14} style={{ position: 'absolute', left: '10px', top: '12px', color: 'rgba(255, 255, 255, 0.4)' }} />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Filter by name, email, ref..."
-              style={{ width: '100%', padding: '0.55rem 0.9rem 0.55rem 2rem', borderRadius: '8px', backgroundColor: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(255, 255, 255, 0.1)', color: '#ffffff', fontSize: '0.82rem', outline: 'none' }}
-            />
-          </div>
-        </div>
-
-        {/* Bookings List */}
-        {filteredBookings.length === 0 ? (
-          <div style={{ backgroundColor: 'rgba(14, 10, 22, 0.6)', border: '1px dashed rgba(255, 255, 255, 0.12)', borderRadius: '16px', padding: '3.5rem', textAlign: 'center', color: 'rgba(255, 255, 255, 0.5)' }}>
-            <Calendar size={36} style={{ margin: '0 auto 1rem', opacity: 0.5 }} />
-            <div style={{ fontSize: '1rem', fontWeight: 600, color: '#ffffff' }}>No bookings found</div>
-            <div style={{ fontSize: '0.82rem', marginTop: '0.25rem' }}>
-              {searchQuery ? 'Try adjusting your search filter.' : `No ${activeTab} booking requests at this time.`}
+              <div style={{ backgroundColor: 'rgba(14, 10, 22, 0.75)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '16px', padding: '1.25rem' }}>
+                <div style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.5)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Total Submissions</div>
+                <div style={{ fontSize: '2rem', fontWeight: 700, color: '#c084fc', marginTop: '0.25rem' }}>{counts.all}</div>
+                <div style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.4)', marginTop: '0.2rem' }}>Lifetime requests recorded</div>
+              </div>
             </div>
-          </div>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            {filteredBookings.map((booking) => {
-              const isProcessing = processingId === booking.id;
-              return (
-                <div
-                  key={booking.id}
-                  style={{
-                    backgroundColor: 'rgba(14, 10, 22, 0.85)',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
-                    borderRadius: '16px',
-                    padding: '1.25rem 1.5rem',
-                    transition: 'border-color 180ms ease',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
-                    {/* Left: Client & Schedule Info */}
-                    <div style={{ flex: '1 1 320px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.4rem' }}>
-                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', fontWeight: 700, padding: '2px 8px', borderRadius: '6px', backgroundColor: 'rgba(255, 255, 255, 0.06)', color: '#c084fc' }}>
-                          {booking.booking_reference}
-                        </span>
 
-                        {booking.status === 'pending' && (
-                          <span style={{ fontSize: '0.72rem', fontWeight: 700, padding: '2px 8px', borderRadius: '9999px', backgroundColor: 'rgba(245, 158, 11, 0.15)', color: '#fbbf24', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
-                            ● Pending Review
-                          </span>
-                        )}
-                        {booking.status === 'confirmed' && (
-                          <span style={{ fontSize: '0.72rem', fontWeight: 700, padding: '2px 8px', borderRadius: '9999px', backgroundColor: 'rgba(16, 185, 129, 0.15)', color: '#34d399', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
-                            ✓ Confirmed
-                          </span>
-                        )}
-                        {booking.status === 'declined' && (
-                          <span style={{ fontSize: '0.72rem', fontWeight: 700, padding: '2px 8px', borderRadius: '9999px', backgroundColor: 'rgba(239, 68, 68, 0.15)', color: '#f87171', border: '1px solid rgba(239, 68, 68, 0.3)' }}>
-                            ✕ Declined
-                          </span>
-                        )}
-                      </div>
+            {/* Filter & Search Bar */}
+            <div style={{ backgroundColor: 'rgba(14, 10, 22, 0.8)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '16px', padding: '1rem', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
+              {/* Status Tabs */}
+              <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                {[
+                  { id: 'pending', label: 'Pending', count: counts.pending, color: '#f59e0b' },
+                  { id: 'confirmed', label: 'Confirmed', count: counts.confirmed, color: '#10b981' },
+                  { id: 'declined', label: 'Declined', count: counts.declined, color: '#ef4444' },
+                  { id: 'all', label: 'All Requests', count: counts.all, color: '#c084fc' },
+                ].map((tab) => {
+                  const active = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      onClick={() => setActiveTab(tab.id as any)}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.5rem',
+                        padding: '0.45rem 0.9rem',
+                        borderRadius: '8px',
+                        backgroundColor: active ? 'rgba(168, 85, 247, 0.18)' : 'transparent',
+                        border: active ? '1px solid rgba(192, 132, 252, 0.4)' : '1px solid transparent',
+                        color: active ? '#ffffff' : 'rgba(255, 255, 255, 0.65)',
+                        fontSize: '0.82rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        transition: 'all 150ms ease',
+                      }}
+                    >
+                      <span>{tab.label}</span>
+                      <span style={{ fontSize: '0.72rem', padding: '1px 6px', borderRadius: '9999px', backgroundColor: active ? tab.color : 'rgba(255, 255, 255, 0.1)', color: active ? '#000000' : '#ffffff', fontWeight: 700 }}>
+                        {tab.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
 
-                      <h3 style={{ fontSize: '1.15rem', fontWeight: 700, margin: '0 0 0.3rem', color: '#ffffff' }}>
-                        {booking.client_name}
-                        {booking.client_company && (
-                          <span style={{ fontSize: '0.9rem', fontWeight: 400, color: 'rgba(255, 255, 255, 0.6)', marginLeft: '0.5rem' }}>
-                            &bull; {booking.client_company}
-                          </span>
-                        )}
-                      </h3>
+              {/* Search Field */}
+              <div style={{ position: 'relative', minWidth: '260px' }}>
+                <Search size={14} style={{ position: 'absolute', left: '10px', top: '12px', color: 'rgba(255, 255, 255, 0.4)' }} />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Filter by name, email, ref..."
+                  style={{ width: '100%', padding: '0.55rem 0.9rem 0.55rem 2rem', borderRadius: '8px', backgroundColor: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(255, 255, 255, 0.1)', color: '#ffffff', fontSize: '0.82rem', outline: 'none' }}
+                />
+              </div>
+            </div>
 
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', fontSize: '0.82rem', color: 'rgba(255, 255, 255, 0.65)', flexWrap: 'wrap' }}>
-                        <span>
-                          <strong style={{ color: '#ffffff' }}>Email:</strong>{' '}
-                          <a href={`mailto:${booking.client_email}`} style={{ color: '#c084fc', textDecoration: 'none' }}>
-                            {booking.client_email}
-                          </a>
-                        </span>
-                        <span>
-                          <strong style={{ color: '#ffffff' }}>Requested Time:</strong> {formatDisplayTime(booking.start_time, booking.timezone)}
-                        </span>
-                        <span>
-                          <strong style={{ color: '#ffffff' }}>Duration:</strong> {booking.duration_minutes} min
-                        </span>
-                      </div>
+            {/* Bookings List */}
+            {filteredBookings.length === 0 ? (
+              <div style={{ backgroundColor: 'rgba(14, 10, 22, 0.6)', border: '1px dashed rgba(255, 255, 255, 0.12)', borderRadius: '16px', padding: '3.5rem', textAlign: 'center', color: 'rgba(255, 255, 255, 0.5)' }}>
+                <Calendar size={36} style={{ margin: '0 auto 1rem', opacity: 0.5 }} />
+                <div style={{ fontSize: '1rem', fontWeight: 600, color: '#ffffff' }}>No bookings found</div>
+                <div style={{ fontSize: '0.82rem', marginTop: '0.25rem' }}>
+                  {searchQuery ? 'Try adjusting your search filter.' : `No ${activeTab} booking requests at this time.`}
+                </div>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                {filteredBookings.map((booking) => {
+                  const isProcessing = processingId === booking.id;
+                  return (
+                    <div
+                      key={booking.id}
+                      style={{
+                        backgroundColor: 'rgba(14, 10, 22, 0.85)',
+                        border: '1px solid rgba(255, 255, 255, 0.08)',
+                        borderRadius: '16px',
+                        padding: '1.25rem 1.5rem',
+                        transition: 'border-color 180ms ease',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
+                        {/* Left: Client & Schedule Info */}
+                        <div style={{ flex: '1 1 320px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.4rem' }}>
+                            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', fontWeight: 700, padding: '2px 8px', borderRadius: '6px', backgroundColor: 'rgba(255, 255, 255, 0.06)', color: '#c084fc' }}>
+                              {booking.booking_reference}
+                            </span>
 
-                      <div style={{ marginTop: '0.75rem', fontSize: '0.85rem', color: 'rgba(255, 255, 255, 0.8)', backgroundColor: 'rgba(255, 255, 255, 0.02)', padding: '0.65rem 0.9rem', borderRadius: '8px', borderLeft: '2px solid rgba(168, 85, 247, 0.5)' }}>
-                        <span style={{ fontSize: '0.72rem', textTransform: 'uppercase', color: 'rgba(255, 255, 255, 0.45)', display: 'block', marginBottom: '2px' }}>Topic / Purpose</span>
-                        {booking.purpose}
-                      </div>
+                            {booking.status === 'pending' && (
+                              <span style={{ fontSize: '0.72rem', fontWeight: 700, padding: '2px 8px', borderRadius: '9999px', backgroundColor: 'rgba(245, 158, 11, 0.15)', color: '#fbbf24', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
+                                ● Pending Review
+                              </span>
+                            )}
+                            {booking.status === 'confirmed' && (
+                              <span style={{ fontSize: '0.72rem', fontWeight: 700, padding: '2px 8px', borderRadius: '9999px', backgroundColor: 'rgba(168, 85, 247, 0.15)', color: '#34d399', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
+                                ✓ Confirmed
+                              </span>
+                            )}
+                            {booking.status === 'declined' && (
+                              <span style={{ fontSize: '0.72rem', fontWeight: 700, padding: '2px 8px', borderRadius: '9999px', backgroundColor: 'rgba(239, 68, 68, 0.15)', color: '#f87171', border: '1px solid rgba(239, 68, 68, 0.3)' }}>
+                                ✕ Declined
+                              </span>
+                            )}
+                          </div>
 
-                      {booking.google_meet_link && (
-                        <div style={{ marginTop: '0.65rem', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.8rem' }}>
-                          <Video size={14} color="#10b981" />
-                          <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>Google Meet:</span>
-                          <a href={booking.google_meet_link} target="_blank" rel="noopener noreferrer" style={{ color: '#34d399', textDecoration: 'underline', display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
-                            {booking.google_meet_link} <ExternalLink size={12} />
-                          </a>
-                        </div>
-                      )}
+                          <h3 style={{ fontSize: '1.15rem', fontWeight: 700, margin: '0 0 0.3rem', color: '#ffffff' }}>
+                            {booking.client_name}
+                            {booking.client_company && (
+                              <span style={{ fontSize: '0.9rem', fontWeight: 400, color: 'rgba(255, 255, 255, 0.6)', marginLeft: '0.5rem' }}>
+                                &bull; {booking.client_company}
+                              </span>
+                            )}
+                          </h3>
 
-                      {booking.status === 'confirmed' && booking.google_calendar_event_id && (
-                        <div style={{ marginTop: '0.45rem', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.75rem', color: '#a7f3d0' }}>
-                          <CheckCircle2 size={13} color="#10b981" />
-                          <span>Synced to Google Calendar</span>
-                          {booking.client_notified_at && (
-                            <span style={{ color: 'rgba(255, 255, 255, 0.5)' }}>&bull; Client notified</span>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', fontSize: '0.82rem', color: 'rgba(255, 255, 255, 0.65)', flexWrap: 'wrap' }}>
+                            <span>
+                              <strong style={{ color: '#ffffff' }}>Email:</strong>{' '}
+                              <a href={`mailto:${booking.client_email}`} style={{ color: '#c084fc', textDecoration: 'none' }}>
+                                {booking.client_email}
+                              </a>
+                            </span>
+                            <span>
+                              <strong style={{ color: '#ffffff' }}>Requested Time:</strong> {formatDisplayTime(booking.start_time, booking.timezone)}
+                            </span>
+                            <span>
+                              <strong style={{ color: '#ffffff' }}>Duration:</strong> {booking.duration_minutes} min
+                            </span>
+                          </div>
+
+                          <div style={{ marginTop: '0.75rem', fontSize: '0.85rem', color: 'rgba(255, 255, 255, 0.8)', backgroundColor: 'rgba(255, 255, 255, 0.02)', padding: '0.65rem 0.9rem', borderRadius: '8px', borderLeft: '2px solid rgba(168, 85, 247, 0.5)' }}>
+                            <span style={{ fontSize: '0.72rem', textTransform: 'uppercase', color: 'rgba(255, 255, 255, 0.45)', display: 'block', marginBottom: '2px' }}>Topic / Purpose</span>
+                            {booking.purpose}
+                          </div>
+
+                          {booking.google_meet_link && (
+                            <div style={{ marginTop: '0.65rem', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.8rem' }}>
+                              <Video size={14} color="#10b981" />
+                              <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>Google Meet:</span>
+                              <a href={booking.google_meet_link} target="_blank" rel="noopener noreferrer" style={{ color: '#34d399', textDecoration: 'underline', display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
+                                {booking.google_meet_link} <ExternalLink size={12} />
+                              </a>
+                            </div>
+                          )}
+
+                          {booking.status === 'confirmed' && booking.google_calendar_event_id && (
+                            <div style={{ marginTop: '0.45rem', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.75rem', color: '#a7f3d0' }}>
+                              <CheckCircle2 size={13} color="#10b981" />
+                              <span>Synced to Google Calendar</span>
+                              {booking.client_notified_at && (
+                                <span style={{ color: 'rgba(255, 255, 255, 0.5)' }}>&bull; Client notified</span>
+                              )}
+                            </div>
+                          )}
+
+                          {booking.status === 'declined' && booking.decline_reason && (
+                            <div style={{ marginTop: '0.45rem', fontSize: '0.78rem', color: '#fca5a5' }}>
+                              <strong>Decline note:</strong> {booking.decline_reason}
+                            </div>
                           )}
                         </div>
-                      )}
 
-                      {booking.status === 'declined' && booking.decline_reason && (
-                        <div style={{ marginTop: '0.45rem', fontSize: '0.78rem', color: '#fca5a5' }}>
-                          <strong>Decline note:</strong> {booking.decline_reason}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Right: Actions */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
-                      <button
-                        onClick={() => setInspectBooking(booking)}
-                        style={{ padding: '0.45rem 0.85rem', borderRadius: '8px', backgroundColor: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.1)', color: 'rgba(255, 255, 255, 0.8)', fontSize: '0.8rem', cursor: 'pointer' }}
-                      >
-                        Inspect Details
-                      </button>
-
-                      {booking.status === 'pending' && (
-                        <>
+                        {/* Right: Actions */}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
                           <button
-                            onClick={() => handleAccept(booking)}
-                            disabled={isProcessing}
+                            onClick={() => setInspectBooking(booking)}
+                            style={{ padding: '0.45rem 0.85rem', borderRadius: '8px', backgroundColor: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.1)', color: 'rgba(255, 255, 255, 0.8)', fontSize: '0.8rem', cursor: 'pointer' }}
+                          >
+                            Inspect Details
+                          </button>
+
+                          {booking.status === 'pending' && (
+                            <>
+                              <button
+                                onClick={() => handleAccept(booking)}
+                                disabled={isProcessing}
+                                style={{
+                                  padding: '0.55rem 1.15rem',
+                                  borderRadius: '8px',
+                                  backgroundColor: '#10b981',
+                                  color: '#052e16',
+                                  fontSize: '0.82rem',
+                                  fontWeight: 700,
+                                  border: 'none',
+                                  cursor: isProcessing ? 'not-allowed' : 'pointer',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '0.4rem',
+                                }}
+                              >
+                                <CheckCircle2 size={15} />
+                                <span>{isProcessing ? 'Processing...' : 'Accept & Schedule'}</span>
+                              </button>
+
+                              <button
+                                onClick={() => openDeclineModal(booking)}
+                                disabled={isProcessing}
+                                style={{
+                                  padding: '0.55rem 0.95rem',
+                                  borderRadius: '8px',
+                                  backgroundColor: 'rgba(239, 68, 68, 0.12)',
+                                  border: '1px solid rgba(239, 68, 68, 0.3)',
+                                  color: '#f87171',
+                                  fontSize: '0.82rem',
+                                  fontWeight: 600,
+                                  cursor: isProcessing ? 'not-allowed' : 'pointer',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '0.4rem',
+                                }}
+                              >
+                                <XCircle size={15} />
+                                <span>Decline</span>
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Direct Contact Messages View Section */}
+        {activeSection === 'messages' && (
+          <div>
+            {/* Messages Stats Row */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
+              <div style={{ backgroundColor: 'rgba(14, 10, 22, 0.75)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '16px', padding: '1.25rem' }}>
+                <div style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.5)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>New / Unread</div>
+                <div style={{ fontSize: '2rem', fontWeight: 700, color: '#a855f7', marginTop: '0.25rem' }}>{messageCounts.new}</div>
+                <div style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.4)', marginTop: '0.2rem' }}>Direct commissions awaiting reply</div>
+              </div>
+
+              <div style={{ backgroundColor: 'rgba(14, 10, 22, 0.75)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '16px', padding: '1.25rem' }}>
+                <div style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.5)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Replied</div>
+                <div style={{ fontSize: '2rem', fontWeight: 700, color: '#10b981', marginTop: '0.25rem' }}>{messageCounts.replied}</div>
+                <div style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.4)', marginTop: '0.2rem' }}>Responses sent to visitors</div>
+              </div>
+
+              <div style={{ backgroundColor: 'rgba(14, 10, 22, 0.75)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '16px', padding: '1.25rem' }}>
+                <div style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.5)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Total Inquiries</div>
+                <div style={{ fontSize: '2rem', fontWeight: 700, color: '#c084fc', marginTop: '0.25rem' }}>{messageCounts.all}</div>
+                <div style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.4)', marginTop: '0.2rem' }}>Lifetime contact messages</div>
+              </div>
+            </div>
+
+            {/* Filter & Search Bar */}
+            <div style={{ backgroundColor: 'rgba(14, 10, 22, 0.8)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '16px', padding: '1rem', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
+              <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                {[
+                  { id: 'all', label: 'All Messages', count: messageCounts.all, color: '#c084fc' },
+                  { id: 'new', label: 'New / Unread', count: messageCounts.new, color: '#a855f7' },
+                  { id: 'read', label: 'Read', count: messageCounts.read, color: '#94a3b8' },
+                  { id: 'replied', label: 'Replied', count: messageCounts.replied, color: '#10b981' },
+                ].map((tab) => {
+                  const active = messagesTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      onClick={() => setMessagesTab(tab.id as any)}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.5rem',
+                        padding: '0.45rem 0.9rem',
+                        borderRadius: '8px',
+                        backgroundColor: active ? 'rgba(168, 85, 247, 0.18)' : 'transparent',
+                        border: active ? '1px solid rgba(192, 132, 252, 0.4)' : '1px solid transparent',
+                        color: active ? '#ffffff' : 'rgba(255, 255, 255, 0.65)',
+                        fontSize: '0.82rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        transition: 'all 150ms ease',
+                      }}
+                    >
+                      <span>{tab.label}</span>
+                      <span style={{ fontSize: '0.72rem', padding: '1px 6px', borderRadius: '9999px', backgroundColor: active ? tab.color : 'rgba(255, 255, 255, 0.1)', color: active ? '#000000' : '#ffffff', fontWeight: 700 }}>
+                        {tab.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Search Field */}
+              <div style={{ position: 'relative', minWidth: '260px' }}>
+                <Search size={14} style={{ position: 'absolute', left: '10px', top: '12px', color: 'rgba(255, 255, 255, 0.4)' }} />
+                <input
+                  type="text"
+                  value={messageSearchQuery}
+                  onChange={(e) => setMessageSearchQuery(e.target.value)}
+                  placeholder="Filter messages by email or content..."
+                  style={{ width: '100%', padding: '0.55rem 0.9rem 0.55rem 2rem', borderRadius: '8px', backgroundColor: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(255, 255, 255, 0.1)', color: '#ffffff', fontSize: '0.82rem', outline: 'none' }}
+                />
+              </div>
+            </div>
+
+            {/* Message Cards List */}
+            {isLoadingMessages ? (
+              <div style={{ textAlign: 'center', padding: '4rem 0', color: 'rgba(255, 255, 255, 0.5)' }}>
+                <RefreshCw size={24} className="animate-spin" style={{ margin: '0 auto 0.75rem' }} />
+                <p style={{ fontSize: '0.9rem' }}>Loading contact messages...</p>
+              </div>
+            ) : filteredMessages.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '4rem 2rem', backgroundColor: 'rgba(14, 10, 22, 0.4)', borderRadius: '16px', border: '1px dashed rgba(255, 255, 255, 0.1)' }}>
+                <Mail size={32} style={{ margin: '0 auto 0.75rem', color: 'rgba(255, 255, 255, 0.3)' }} />
+                <h3 style={{ fontSize: '1.1rem', fontWeight: 600, color: '#ffffff', marginBottom: '0.35rem' }}>No Messages Found</h3>
+                <p style={{ fontSize: '0.85rem', color: 'rgba(255, 255, 255, 0.5)', maxWidth: '400px', margin: '0 auto' }}>
+                  {messageSearchQuery ? 'No messages match your search criteria.' : 'Direct inquiries submitted via the commissions modal will appear here.'}
+                </p>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                {filteredMessages.map((msg) => {
+                  const formattedDate = new Date(msg.created_at).toLocaleString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                    hour: 'numeric',
+                    minute: '2-digit',
+                  });
+                  const isNew = msg.status === 'new';
+                  const isUpdating = updatingMessageId === msg.id;
+
+                  return (
+                    <div
+                      key={msg.id}
+                      style={{
+                        backgroundColor: isNew ? 'rgba(168, 85, 247, 0.04)' : 'rgba(14, 10, 22, 0.75)',
+                        border: isNew ? '1px solid rgba(168, 85, 247, 0.35)' : '1px solid rgba(255, 255, 255, 0.08)',
+                        borderRadius: '16px',
+                        padding: '1.5rem',
+                        boxShadow: isNew ? '0 4px 20px rgba(168, 85, 247, 0.08)' : 'none',
+                        transition: 'all 200ms ease',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', marginBottom: '1rem' }}>
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: '#ffffff', fontWeight: 600, fontSize: '0.95rem' }}>
+                              <Mail size={15} color="#c084fc" />
+                              <a href={`mailto:${msg.email}`} style={{ color: '#ffffff', textDecoration: 'none' }}>
+                                {msg.email}
+                              </a>
+                            </span>
+
+                            {/* Status badge */}
+                            <span
+                              style={{
+                                padding: '0.2rem 0.55rem',
+                                borderRadius: '9999px',
+                                fontSize: '0.7rem',
+                                fontWeight: 700,
+                                textTransform: 'uppercase',
+                                letterSpacing: '0.06em',
+                                backgroundColor: isNew ? 'rgba(168, 85, 247, 0.15)' : msg.status === 'replied' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(148, 163, 184, 0.15)',
+                                border: `1px solid ${isNew ? 'rgba(192, 132, 252, 0.4)' : msg.status === 'replied' ? 'rgba(16, 185, 129, 0.4)' : 'rgba(148, 163, 184, 0.3)'}`,
+                                color: isNew ? '#c084fc' : msg.status === 'replied' ? '#34d399' : '#94a3b8',
+                              }}
+                            >
+                              {msg.status === 'new' ? '• New / Unread' : msg.status}
+                            </span>
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'rgba(255, 255, 255, 0.45)', fontSize: '0.78rem', marginTop: '0.35rem' }}>
+                            <Clock size={12} />
+                            <span>Received {formattedDate}</span>
+                          </div>
+                        </div>
+
+                        {/* Actions */}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+                          {/* Reply in Gmail */}
+                          <a
+                            href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(msg.email)}&su=${encodeURIComponent('Re: your message to Kryptic.studio')}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
                             style={{
-                              padding: '0.55rem 1.15rem',
-                              borderRadius: '8px',
-                              backgroundColor: '#10b981',
-                              color: '#052e16',
-                              fontSize: '0.82rem',
-                              fontWeight: 700,
-                              border: 'none',
-                              cursor: isProcessing ? 'not-allowed' : 'pointer',
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: '0.4rem',
-                            }}
-                          >
-                            <CheckCircle2 size={15} />
-                            <span>{isProcessing ? 'Processing...' : 'Accept & Schedule'}</span>
-                          </button>
-
-                          <button
-                            onClick={() => openDeclineModal(booking)}
-                            disabled={isProcessing}
-                            style={{
-                              padding: '0.55rem 0.95rem',
+                              padding: '0.45rem 0.95rem',
                               borderRadius: '8px',
-                              backgroundColor: 'rgba(239, 68, 68, 0.12)',
-                              border: '1px solid rgba(239, 68, 68, 0.3)',
-                              color: '#f87171',
+                              backgroundColor: '#a855f7',
+                              color: '#ffffff',
+                              textDecoration: 'none',
                               fontSize: '0.82rem',
                               fontWeight: 600,
-                              cursor: isProcessing ? 'not-allowed' : 'pointer',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '0.4rem',
+                              transition: 'all 180ms ease',
+                              boxShadow: '0 2px 10px rgba(168, 85, 247, 0.3)',
                             }}
                           >
-                            <XCircle size={15} />
-                            <span>Decline</span>
-                          </button>
-                        </>
-                      )}
+                            <ExternalLink size={13} />
+                            <span>Reply via Gmail</span>
+                          </a>
+
+                          {/* Status toggle buttons */}
+                          {msg.status !== 'replied' && (
+                            <button
+                              onClick={() => handleUpdateMessageStatus(msg.id, 'replied')}
+                              disabled={isUpdating}
+                              style={{
+                                padding: '0.45rem 0.85rem',
+                                borderRadius: '8px',
+                                backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                                border: '1px solid rgba(16, 185, 129, 0.3)',
+                                color: '#34d399',
+                                fontSize: '0.8rem',
+                                fontWeight: 600,
+                                cursor: isUpdating ? 'not-allowed' : 'pointer',
+                              }}
+                            >
+                              Mark as Replied
+                            </button>
+                          )}
+
+                          {msg.status === 'new' ? (
+                            <button
+                              onClick={() => handleUpdateMessageStatus(msg.id, 'read')}
+                              disabled={isUpdating}
+                              style={{
+                                padding: '0.45rem 0.85rem',
+                                borderRadius: '8px',
+                                backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                                border: '1px solid rgba(255, 255, 255, 0.12)',
+                                color: 'rgba(255, 255, 255, 0.8)',
+                                fontSize: '0.8rem',
+                                cursor: isUpdating ? 'not-allowed' : 'pointer',
+                              }}
+                            >
+                              Mark as Read
+                            </button>
+                          ) : (
+                            <button
+                              onClick={() => handleUpdateMessageStatus(msg.id, 'new')}
+                              disabled={isUpdating}
+                              style={{
+                                padding: '0.45rem 0.85rem',
+                                borderRadius: '8px',
+                                backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                                border: '1px solid rgba(255, 255, 255, 0.12)',
+                                color: 'rgba(255, 255, 255, 0.7)',
+                                fontSize: '0.8rem',
+                                cursor: isUpdating ? 'not-allowed' : 'pointer',
+                              }}
+                            >
+                              Mark as Unread
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Message Content */}
+                      <div
+                        style={{
+                          backgroundColor: 'rgba(0, 0, 0, 0.25)',
+                          border: '1px solid rgba(255, 255, 255, 0.05)',
+                          borderRadius: '10px',
+                          padding: '1rem 1.15rem',
+                          color: '#f5f5f7',
+                          fontSize: '0.9rem',
+                          lineHeight: 1.6,
+                          whiteSpace: 'pre-wrap',
+                          fontFamily: 'var(--font-sans)',
+                          wordBreak: 'break-word',
+                        }}
+                      >
+                        {msg.message}
+                      </div>
                     </div>
-                  </div>
-                </div>
-              );
-            })}
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
       </main>

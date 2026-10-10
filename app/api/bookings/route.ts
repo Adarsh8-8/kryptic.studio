@@ -3,9 +3,21 @@ import { createBookingRequest } from '@/lib/bookings/service';
 import { getGoogleCalendarBusySlots } from '@/lib/google/calendar';
 import { getSupabaseServerClient, memoryBookingStore } from '@/lib/supabase/server';
 import { CreateBookingInput } from '@/types/booking';
+import {
+  getClientIp,
+  checkRateLimit,
+  rateLimitExceededResponse,
+} from '@/lib/security/rateLimit';
 
 export async function POST(request: NextRequest) {
   try {
+    const clientIp = getClientIp(request);
+    // 10 submissions per hour per IP
+    const rateCheck = checkRateLimit(`booking_submission:${clientIp}`, 10, 60 * 60);
+    if (!rateCheck.allowed) {
+      return rateLimitExceededResponse(rateCheck.retryAfterSeconds);
+    }
+
     const body = await request.json();
 
     const input: CreateBookingInput = {

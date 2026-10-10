@@ -6,9 +6,21 @@ import {
   COOKIE_NAME,
 } from '@/lib/admin/auth';
 import { cookies } from 'next/headers';
+import {
+  getClientIp,
+  checkRateLimit,
+  rateLimitExceededResponse,
+} from '@/lib/security/rateLimit';
 
 export async function POST(request: NextRequest) {
   try {
+    const clientIp = getClientIp(request);
+    // 5 attempts per 15 minutes per IP
+    const rateCheck = checkRateLimit(`admin_auth:${clientIp}`, 5, 15 * 60);
+    if (!rateCheck.allowed) {
+      return rateLimitExceededResponse(rateCheck.retryAfterSeconds);
+    }
+
     const { email, password } = await request.json();
 
     if (!email || !password) {

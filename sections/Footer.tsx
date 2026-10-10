@@ -52,7 +52,7 @@ const SOCIAL_LINKS: SocialLink[] = [
   },
   {
     name: 'Email / Direct',
-    url: 'https://mail.google.com/mail/?view=cm&fs=1&to=kryptic.studiosg@gmail.com',
+    url: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(SITE_CONFIG.contactEmail)}`,
     ariaLabel: 'Compose email to Kryptic Studio in Gmail',
     icon: (
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

@@ -165,8 +165,10 @@ To obtain `GOOGLE_REFRESH_TOKEN` quickly via OAuth Playground:
 7. Target calendar ID (optional — defaults to primary calendar):
    ```env
    # Optional: only specify if using a custom/secondary calendar
-   # GOOGLE_CALENDAR_ID=your-google-calendar-id-here
-   ```
+    # GOOGLE_CALENDAR_ID=your-google-calendar-id-here
+    ```
+
+    Keep the placeholder in committed examples and documentation. Set the actual calendar ID only in Netlify environment variables or an untracked local `.env` file. If Netlify secrets scanning reports a calendar ID, remove that value from repository files instead of disabling scanning. If the value was exposed, review the calendar's sharing permissions and replace any exposed credentials; update the Netlify environment variable if you change the target calendar.
 
 ### Step 4.5: Google Meet & Owner Reminders Verification
 The integration is configured in `lib/google/calendar.ts`:

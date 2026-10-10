@@ -162,9 +162,10 @@ To obtain `GOOGLE_REFRESH_TOKEN` quickly via OAuth Playground:
    ```env
    GOOGLE_REFRESH_TOKEN=1//your-refresh-token
    ```
-7. Set calendar ID (defaults to `primary`):
+7. Target calendar ID (optional — defaults to primary calendar):
    ```env
-   GOOGLE_CALENDAR_ID=primary
+   # Optional: only specify if using a custom/secondary calendar
+   # GOOGLE_CALENDAR_ID=your-calendar-id@group.calendar.google.com
    ```
 
 ### Step 4.5: Google Meet & Owner Reminders Verification
@@ -204,9 +205,9 @@ The admin dashboard allows reviewing, accepting, and declining booking requests.
 ### Configuration
 Set in `.env.local`:
 ```env
-ADMIN_EMAIL=admin@kryptic.studio
+ADMIN_EMAIL=admin@example.com
 ADMIN_PASSWORD=your-secure-password
-ADMIN_SESSION_SECRET=kryptic_admin_session_hmac_secret_at_least_32_chars
+ADMIN_SESSION_SECRET=your_admin_session_hmac_secret_at_least_32_chars
 ```
 
 ### Security Details

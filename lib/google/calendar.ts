@@ -130,6 +130,7 @@ export async function hasGoogleCalendarConflict(
  * or event insertion fails, honestly returns success: false with the specific error.
  */
 export function buildCalendarEventPayload(booking: BookingRecord): { summary: string; description: string } {
+  const rawCleanName = booking.client_name.replace(/[\r\n]+/g, ' ').trim();
   const safeClientName = escapeHtml(booking.client_name);
   const safeCompany = booking.client_company ? escapeHtml(booking.client_company) : '';
   const safePurpose = booking.purpose ? escapeHtml(booking.purpose) : '';
@@ -148,7 +149,7 @@ Scheduled via Kryptic.studio Operations Portal.
   `.trim();
 
   return {
-    summary: `Kryptic.studio Session - ${safeClientName}`,
+    summary: `Kryptic.studio Session - ${rawCleanName}`,
     description,
   };
 }

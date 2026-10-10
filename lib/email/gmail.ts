@@ -20,6 +20,27 @@ export function isGmailConfigured(): boolean {
 }
 
 /**
+ * Converts HTML email templates to readable plain-text by stripping tags
+ * and restoring HTML entities to plain characters.
+ */
+export function htmlToPlainText(html: string): string {
+  return html
+    .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
+    .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&ldquo;/g, '"')
+    .replace(/&rdquo;/g, '"')
+    .replace(/&bull;/g, '•')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
  * Builds a compliant RFC 2822 email message string with UTF-8 encoding.
  */
 export function buildRawMimeMessage({
@@ -42,7 +63,7 @@ export function buildRawMimeMessage({
   const encodedSubject = `=?UTF-8?B?${Buffer.from(cleanSubject, 'utf-8').toString('base64')}?=`;
 
   const boundary = `kryptic_boundary_${Date.now()}_${Math.random().toString(36).substring(2)}`;
-  const plainText = text || html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const plainText = text || htmlToPlainText(html);
 
   // Format Base64 content chunks to <= 76 characters per line per RFC 2045 section 6.8
   const formatBase64Chunks = (str: string): string => {

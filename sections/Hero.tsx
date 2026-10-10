@@ -104,8 +104,11 @@ export const Hero: React.FC = () => {
     }
   };
 
-  // Touch device fallback: Tap to play/pause video
+  // Touch device fallback: Tap to play/pause video (pointer: coarse only)
   const toggleVideoPlayback = (videoRef: React.RefObject<HTMLVideoElement | null>) => {
+    if (typeof window === 'undefined' || !window.matchMedia('(pointer: coarse)').matches) {
+      return;
+    }
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) {

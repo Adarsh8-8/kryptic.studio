@@ -11,6 +11,12 @@ import { Navigation } from '@/components/navigation/Navigation';
 export const Hero: React.FC = () => {
   const router = useRouter();
   const containerRef = useRef<HTMLElement | null>(null);
+  const carPanelRef = useRef<HTMLDivElement | null>(null);
+  const perfumePanelRef = useRef<HTMLDivElement | null>(null);
+  const portraitPanelRef = useRef<HTMLDivElement | null>(null);
+  const cinemaPanelRef = useRef<HTMLDivElement | null>(null);
+  const glassCardRef = useRef<HTMLDivElement | null>(null);
+
   const carVideoRef = useRef<HTMLVideoElement | null>(null);
   const bottleVideoRef = useRef<HTMLVideoElement | null>(null);
   const portraitVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -28,9 +34,24 @@ export const Hero: React.FC = () => {
 
       if (rafId === null) {
         rafId = requestAnimationFrame(() => {
-          if (containerRef.current) {
-            containerRef.current.style.setProperty('--mx', pendingX.toFixed(4));
-            containerRef.current.style.setProperty('--my', pendingY.toFixed(4));
+          const x = pendingX;
+          const y = pendingY;
+
+          // Directly update individual element transforms via refs to eliminate whole-tree style recalc
+          if (carPanelRef.current) {
+            carPanelRef.current.style.transform = `translate3d(${(x * -12).toFixed(2)}px, ${(y * -10).toFixed(2)}px, 0) rotateY(18deg) rotateX(10deg) rotateZ(-12deg)`;
+          }
+          if (perfumePanelRef.current) {
+            perfumePanelRef.current.style.transform = `translate3d(${(x * -10).toFixed(2)}px, ${(y * -6).toFixed(2)}px, 0) rotateY(20deg) rotateX(-12deg) rotateZ(12deg)`;
+          }
+          if (portraitPanelRef.current) {
+            portraitPanelRef.current.style.transform = `translate3d(${(x * 12).toFixed(2)}px, ${(y * -10).toFixed(2)}px, 0) rotateY(-20deg) rotateX(10deg) rotateZ(6deg)`;
+          }
+          if (cinemaPanelRef.current) {
+            cinemaPanelRef.current.style.transform = `translate3d(${(x * 10).toFixed(2)}px, ${(y * -6).toFixed(2)}px, 0) rotateY(-22deg) rotateX(-14deg) rotateZ(-12deg)`;
+          }
+          if (glassCardRef.current) {
+            glassCardRef.current.style.transform = `translate3d(${(x * 3).toFixed(2)}px, ${(y * 3).toFixed(2)}px, 0)`;
           }
           rafId = null;
         });
@@ -76,6 +97,21 @@ export const Hero: React.FC = () => {
   const pauseVideoAndReset = (videoRef: React.RefObject<HTMLVideoElement | null>) => {
     const video = videoRef.current;
     if (video) {
+      video.pause();
+      try {
+        video.currentTime = 0.001;
+      } catch {}
+    }
+  };
+
+  // Touch device fallback: Tap to play/pause video
+  const toggleVideoPlayback = (videoRef: React.RefObject<HTMLVideoElement | null>) => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      video.currentTime = 0;
+      video.play().catch(() => {});
+    } else {
       video.pause();
       try {
         video.currentTime = 0.001;
@@ -226,134 +262,146 @@ export const Hero: React.FC = () => {
       >
         {/* PANEL 1: Top-Left — High-Performance Supercar with Neon Violet Lights */}
         <div
-          className="hero-panel panel-car"
-          onMouseEnter={handleCarMouseEnter}
-          onMouseLeave={handleCarMouseLeave}
+          ref={carPanelRef}
+          className="hero-panel-wrapper panel-car"
+          onClick={() => toggleVideoPlayback(carVideoRef)}
         >
-          <video
-            ref={carVideoRef}
-            src="/car.mp4"
-            muted
-            playsInline
-            loop
-            preload="metadata"
-            onLoadedMetadata={handleVideoLoadedMetadata}
-            disablePictureInPicture
-            controls={false}
-          />
-
-          {/* Purple Ambient Color Treatment Overlay */}
           <div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              background:
-                'linear-gradient(135deg, rgba(192, 132, 252, 0.22) 0%, rgba(0, 0, 0, 0.1) 40%, rgba(5, 3, 8, 0.75) 100%)',
-              pointerEvents: 'none',
-            }}
-          />
+            className="hero-panel"
+            onMouseEnter={handleCarMouseEnter}
+            onMouseLeave={handleCarMouseLeave}
+          >
+            <video
+              ref={carVideoRef}
+              src="/car.mp4"
+              poster="/images/hero/poster-car.jpg"
+              muted
+              playsInline
+              loop
+              preload="metadata"
+              onLoadedMetadata={handleVideoLoadedMetadata}
+              disablePictureInPicture
+              controls={false}
+            />
+
+            {/* Purple Ambient Color Treatment Overlay */}
+            <div
+              style={{
+                position: 'absolute',
+                inset: 0,
+                background:
+                  'linear-gradient(135deg, rgba(192, 132, 252, 0.22) 0%, rgba(0, 0, 0, 0.1) 40%, rgba(5, 3, 8, 0.75) 100%)',
+                pointerEvents: 'none',
+              }}
+            />
+          </div>
         </div>
 
         {/* PANEL 2: Bottom-Left — Luxury Perfume Bottle in Dark Violet Floral Atmosphere */}
         <div
-          className="hero-panel panel-perfume"
-          onMouseEnter={handleBottleMouseEnter}
-          onMouseLeave={handleBottleMouseLeave}
+          ref={perfumePanelRef}
+          className="hero-panel-wrapper panel-perfume"
+          onClick={() => toggleVideoPlayback(bottleVideoRef)}
         >
-          <video
-            ref={bottleVideoRef}
-            src="/bottle.mp4"
-            muted
-            playsInline
-            loop
-            preload="metadata"
-            onLoadedMetadata={handleVideoLoadedMetadata}
-            disablePictureInPicture
-            controls={false}
-          />
           <div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              background:
-                'linear-gradient(to top, rgba(5, 3, 8, 0.7) 0%, rgba(147, 51, 234, 0.15) 60%, transparent 100%)',
-              pointerEvents: 'none',
-            }}
-          />
+            className="hero-panel"
+            onMouseEnter={handleBottleMouseEnter}
+            onMouseLeave={handleBottleMouseLeave}
+          >
+            <video
+              ref={bottleVideoRef}
+              src="/bottle.mp4"
+              poster="/images/hero/poster-bottle.jpg"
+              muted
+              playsInline
+              loop
+              preload="metadata"
+              onLoadedMetadata={handleVideoLoadedMetadata}
+              disablePictureInPicture
+              controls={false}
+            />
+            <div
+              style={{
+                position: 'absolute',
+                inset: 0,
+                background:
+                  'linear-gradient(to top, rgba(5, 3, 8, 0.7) 0%, rgba(147, 51, 234, 0.15) 60%, transparent 100%)',
+                pointerEvents: 'none',
+              }}
+            />
+          </div>
         </div>
 
         {/* PANEL 3: Top-Right — Chiaroscuro Editorial Beauty Portrait with Violet Illumination */}
         <div
-          className="hero-panel panel-portrait"
-          onMouseEnter={handlePortraitMouseEnter}
-          onMouseLeave={handlePortraitMouseLeave}
+          ref={portraitPanelRef}
+          className="hero-panel-wrapper panel-portrait"
+          onClick={() => toggleVideoPlayback(portraitVideoRef)}
         >
-          <video
-            ref={portraitVideoRef}
-            src="/model.mp4"
-            muted
-            playsInline
-            loop
-            preload="metadata"
-            onLoadedMetadata={handleVideoLoadedMetadata}
-            disablePictureInPicture
-            controls={false}
-          />
-
           <div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              background:
-                'linear-gradient(225deg, rgba(192, 132, 252, 0.2) 0%, rgba(0, 0, 0, 0.1) 40%, rgba(5, 3, 8, 0.7) 100%)',
-              pointerEvents: 'none',
-            }}
-          />
+            className="hero-panel"
+            onMouseEnter={handlePortraitMouseEnter}
+            onMouseLeave={handlePortraitMouseLeave}
+          >
+            <video
+              ref={portraitVideoRef}
+              src="/model.mp4"
+              poster="/images/hero/poster-portrait.jpg"
+              muted
+              playsInline
+              loop
+              preload="metadata"
+              onLoadedMetadata={handleVideoLoadedMetadata}
+              disablePictureInPicture
+              controls={false}
+            />
+
+            <div
+              style={{
+                position: 'absolute',
+                inset: 0,
+                background:
+                  'linear-gradient(225deg, rgba(192, 132, 252, 0.2) 0%, rgba(0, 0, 0, 0.1) 40%, rgba(5, 3, 8, 0.7) 100%)',
+                pointerEvents: 'none',
+              }}
+            />
+          </div>
         </div>
 
         {/* PANEL 4: Bottom-Right — Film Production Camera Rig on Night Studio Set */}
         <div
-          className="hero-panel panel-production"
-          onMouseEnter={handleCinemaMouseEnter}
-          onMouseLeave={handleCinemaMouseLeave}
+          ref={cinemaPanelRef}
+          className="hero-panel-wrapper panel-production"
+          onClick={() => toggleVideoPlayback(cinemaVideoRef)}
         >
-          <video
-            ref={cinemaVideoRef}
-            src="/back cinema.mp4"
-            poster="/eye.png"
-            muted
-            playsInline
-            loop
-            preload="metadata"
-            onLoadedMetadata={handleVideoLoadedMetadata}
-            disablePictureInPicture
-            controls={false}
-          />
-
-          {/* Eye Image Idle Preview & Poster Fallback */}
-          <Image
-            src="/eye.png"
-            alt="Cinematic Vision Eye Preview"
-            fill
-            priority
-            sizes="(max-width: 1024px) 220px, 340px"
-            className="cinema-poster-img"
-            style={{
-              objectFit: 'cover',
-              pointerEvents: 'none',
-              transition: 'opacity 350ms cubic-bezier(0.16, 1, 0.3, 1)',
-            }}
-          />
-
           <div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              background:
-                'linear-gradient(to top, rgba(5, 3, 8, 0.75) 0%, rgba(147, 51, 234, 0.15) 50%, transparent 100%)',
-              pointerEvents: 'none',
-            }}
-          />
+            className="hero-panel"
+            onMouseEnter={handleCinemaMouseEnter}
+            onMouseLeave={handleCinemaMouseLeave}
+          >
+            <video
+              ref={cinemaVideoRef}
+              src="/back cinema.mp4"
+              poster="/images/hero/poster-cinema.jpg"
+              muted
+              playsInline
+              loop
+              preload="metadata"
+              onLoadedMetadata={handleVideoLoadedMetadata}
+              disablePictureInPicture
+              controls={false}
+            />
+
+            <div
+              style={{
+                position: 'absolute',
+                inset: 0,
+                background:
+                  'linear-gradient(to top, rgba(5, 3, 8, 0.75) 0%, rgba(147, 51, 234, 0.15) 50%, transparent 100%)',
+                pointerEvents: 'none',
+              }}
+            />
+          </div>
         </div>
       </div>
 
@@ -372,6 +420,7 @@ export const Hero: React.FC = () => {
       >
         {/* The Translucent Hero Banner */}
         <div
+          ref={glassCardRef}
           className="central-card"
           style={{
             position: 'relative',
@@ -389,7 +438,7 @@ export const Hero: React.FC = () => {
             textAlign: 'center',
             boxShadow:
               '0 30px 70px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(168, 85, 247, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.2), inset 0 0 20px rgba(168, 85, 247, 0.05)',
-            transform: 'translate3d(calc(var(--mx, 0) * 3px), calc(var(--my, 0) * 3px), 0)',
+            transform: 'translate3d(0, 0, 0)',
             transition: 'transform 300ms cubic-bezier(0.16, 1, 0.3, 1)',
             pointerEvents: 'auto',
           }}

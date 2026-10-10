@@ -227,18 +227,114 @@ html.lenis, html.lenis body {
 }
 
 /* Phase 2: GPU-Accelerated Hover Previews & Zero-Shift Transforms */
-.hero-panel {
+.hero-panel-wrapper {
   position: absolute;
-  border-radius: 16px;
-  overflow: hidden;
   pointer-events: auto;
-  cursor: pointer;
-  will-change: transform, box-shadow, border-color;
-  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 300ms ease,
-              border-color 300ms ease;
+  transform-style: preserve-3d;
+  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.hero-panel-wrapper.panel-car {
+  left: 11%;
+  top: 18%;
+  width: clamp(210px, 21vw, 340px);
+  aspect-ratio: 16 / 10;
+  transform: translate3d(0, 0, 0) rotateY(18deg) rotateX(10deg) rotateZ(-12deg);
+}
+
+.hero-panel-wrapper.panel-perfume {
+  left: 15%;
+  bottom: 12%;
+  width: clamp(170px, 17vw, 270px);
+  aspect-ratio: 16 / 11;
+  transform: translate3d(0, 0, 0) rotateY(20deg) rotateX(-12deg) rotateZ(12deg);
+}
+
+.hero-panel-wrapper.panel-portrait {
+  right: 12%;
+  top: 16%;
+  width: clamp(190px, 19vw, 310px);
+  aspect-ratio: 16 / 10;
+  transform: translate3d(0, 0, 0) rotateY(-20deg) rotateX(10deg) rotateZ(6deg);
+}
+
+.hero-panel-wrapper.panel-production {
+  right: 13%;
+  bottom: 12%;
+  width: clamp(210px, 21vw, 340px);
+  aspect-ratio: 16 / 10;
+  transform: translate3d(0, 0, 0) rotateY(-22deg) rotateX(-14deg) rotateZ(-12deg);
+}
+
+.hero-panel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-panel:hover {
+  transform: scale(1.025);
+  will-change: transform;
+}
+
+/* Opacity-faded hover overlay pseudo-element (replaces paint-invalidating box-shadow / border-color transitions) */
+.hero-panel::after {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 16px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
+  z-index: 2;
+}
+
+.hero-panel:hover::after {
+  opacity: 1;
+}
+
+/* Static base border & shadow on .hero-panel, enhanced hover border & shadow on ::after */
+.hero-panel-wrapper.panel-car .hero-panel {
+  box-shadow: 0 30px 65px rgba(0, 0, 0, 0.92), 0 0 35px rgba(168, 85, 247, 0.35), inset 0 0 15px rgba(216, 180, 254, 0.25);
+  border: 1.5px solid rgba(216, 180, 254, 0.35);
+}
+.hero-panel-wrapper.panel-car .hero-panel::after {
+  box-shadow: 0 34px 72px rgba(0, 0, 0, 0.95), 0 0 45px rgba(168, 85, 247, 0.52), inset 0 0 18px rgba(216, 180, 254, 0.35);
+  border: 1.5px solid rgba(216, 180, 254, 0.55);
+}
+
+.hero-panel-wrapper.panel-perfume .hero-panel {
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.9), 0 0 32px rgba(168, 85, 247, 0.3), inset 0 0 15px rgba(216, 180, 254, 0.25);
+  border: 1.5px solid rgba(216, 180, 254, 0.35);
+}
+.hero-panel-wrapper.panel-perfume .hero-panel::after {
+  box-shadow: 0 34px 72px rgba(0, 0, 0, 0.95), 0 0 45px rgba(168, 85, 247, 0.52), inset 0 0 18px rgba(216, 180, 254, 0.35);
+  border: 1.5px solid rgba(216, 180, 254, 0.55);
+}
+
+.hero-panel-wrapper.panel-portrait .hero-panel {
+  box-shadow: 0 30px 65px rgba(0, 0, 0, 0.92), 0 0 35px rgba(168, 85, 247, 0.32), inset 0 0 15px rgba(216, 180, 254, 0.25);
+  border: 1.5px solid rgba(216, 180, 254, 0.35);
+}
+.hero-panel-wrapper.panel-portrait .hero-panel::after {
+  box-shadow: 0 34px 72px rgba(0, 0, 0, 0.95), 0 0 45px rgba(168, 85, 247, 0.52), inset 0 0 18px rgba(216, 180, 254, 0.35);
+  border: 1.5px solid rgba(216, 180, 254, 0.55);
+}
+
+.hero-panel-wrapper.panel-production .hero-panel {
+  box-shadow: 0 30px 65px rgba(0, 0, 0, 0.92), 0 0 35px rgba(168, 85, 247, 0.35), inset 0 0 15px rgba(216, 180, 254, 0.25);
+  border: 1.5px solid rgba(216, 180, 254, 0.35);
+}
+.hero-panel-wrapper.panel-production .hero-panel::after {
+  box-shadow: 0 34px 72px rgba(0, 0, 0, 0.95), 0 0 45px rgba(168, 85, 247, 0.52), inset 0 0 18px rgba(216, 180, 254, 0.35);
+  border: 1.5px solid rgba(216, 180, 254, 0.55);
+}
+
+/* Video inside panel - static filter, no permanent will-change */
 .hero-panel video {
   position: absolute;
   inset: 0;
@@ -248,93 +344,41 @@ html.lenis, html.lenis body {
   display: block;
   pointer-events: none;
   filter: brightness(0.96) contrast(1.0);
-  transition: filter 350ms cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: filter;
 }
 
-.hero-panel:hover video {
-  filter: brightness(1.06) contrast(1.03);
-}
-
-.hero-panel.panel-car {
-  left: 11%;
-  top: 18%;
-  width: clamp(210px, 21vw, 340px);
-  aspect-ratio: 16 / 10;
-  box-shadow: 0 30px 65px rgba(0, 0, 0, 0.92), 0 0 35px rgba(168, 85, 247, 0.35), inset 0 0 15px rgba(216, 180, 254, 0.25);
-  border: 1.5px solid rgba(216, 180, 254, 0.35);
-  transform: translate3d(calc(var(--mx, 0) * -12px), calc(var(--my, 0) * -10px), 0) rotateY(18deg) rotateX(10deg) rotateZ(-12deg);
-}
-
-.hero-panel.panel-car:hover {
-  box-shadow: 0 34px 72px rgba(0, 0, 0, 0.95), 0 0 45px rgba(168, 85, 247, 0.52), inset 0 0 18px rgba(216, 180, 254, 0.35);
-  border-color: rgba(216, 180, 254, 0.55);
-  transform: translate3d(calc(var(--mx, 0) * -12px), calc(var(--my, 0) * -10px), 0) rotateY(18deg) rotateX(10deg) rotateZ(-12deg) scale(1.025);
-}
-
-.hero-panel.panel-perfume {
-  left: 15%;
-  bottom: 12%;
-  width: clamp(170px, 17vw, 270px);
-  aspect-ratio: 16 / 11;
-  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.9), 0 0 32px rgba(168, 85, 247, 0.3), inset 0 0 15px rgba(216, 180, 254, 0.25);
-  border: 1.5px solid rgba(216, 180, 254, 0.35);
-  transform: translate3d(calc(var(--mx, 0) * -10px), calc(var(--my, 0) * -6px), 0) rotateY(20deg) rotateX(-12deg) rotateZ(12deg);
-}
-
-.hero-panel.panel-perfume:hover {
-  box-shadow: 0 34px 72px rgba(0, 0, 0, 0.95), 0 0 45px rgba(168, 85, 247, 0.52), inset 0 0 18px rgba(216, 180, 254, 0.35);
-  border-color: rgba(216, 180, 254, 0.55);
-  transform: translate3d(calc(var(--mx, 0) * -10px), calc(var(--my, 0) * -6px), 0) rotateY(20deg) rotateX(-12deg) rotateZ(12deg) scale(1.025);
-}
-
-.hero-panel.panel-portrait {
-  right: 12%;
-  top: 16%;
-  width: clamp(190px, 19vw, 310px);
-  aspect-ratio: 16 / 10;
-  box-shadow: 0 30px 65px rgba(0, 0, 0, 0.92), 0 0 35px rgba(168, 85, 247, 0.32), inset 0 0 15px rgba(216, 180, 254, 0.25);
-  border: 1.5px solid rgba(216, 180, 254, 0.35);
-  transform: translate3d(calc(var(--mx, 0) * 12px), calc(var(--my, 0) * -10px), 0) rotateY(-20deg) rotateX(10deg) rotateZ(6deg);
-}
-
-.hero-panel.panel-portrait:hover {
-  box-shadow: 0 34px 72px rgba(0, 0, 0, 0.95), 0 0 45px rgba(168, 85, 247, 0.52), inset 0 0 18px rgba(216, 180, 254, 0.35);
-  border-color: rgba(216, 180, 254, 0.55);
-  transform: translate3d(calc(var(--mx, 0) * 12px), calc(var(--my, 0) * -10px), 0) rotateY(-20deg) rotateX(10deg) rotateZ(6deg) scale(1.025);
-}
-
-.hero-panel.panel-production {
-  right: 13%;
-  bottom: 12%;
-  width: clamp(210px, 21vw, 340px);
-  aspect-ratio: 16 / 10;
-  box-shadow: 0 30px 65px rgba(0, 0, 0, 0.92), 0 0 35px rgba(168, 85, 247, 0.35), inset 0 0 15px rgba(216, 180, 254, 0.25);
-  border: 1.5px solid rgba(216, 180, 254, 0.35);
-  transform: translate3d(calc(var(--mx, 0) * 10px), calc(var(--my, 0) * -6px), 0) rotateY(-22deg) rotateX(-14deg) rotateZ(-12deg);
-}
-
-.hero-panel.panel-production:hover {
-  box-shadow: 0 34px 72px rgba(0, 0, 0, 0.95), 0 0 45px rgba(168, 85, 247, 0.52), inset 0 0 18px rgba(216, 180, 254, 0.35);
-  border-color: rgba(216, 180, 254, 0.55);
-  transform: translate3d(calc(var(--mx, 0) * 10px), calc(var(--my, 0) * -6px), 0) rotateY(-22deg) rotateX(-14deg) rotateZ(-12deg) scale(1.025);
-}
-
-.hero-panel.panel-production:hover .cinema-poster-img {
+/* Brightness hover effect via opacity-faded overlay (no filter animation) */
+.hero-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.08);
   opacity: 0;
+  transition: opacity 300ms ease;
+  z-index: 1;
 }
 
-/* Service & Footer Hover Smoothness */
+.hero-panel:hover::before {
+  opacity: 1;
+}
+
+/* Service & Footer Hover Smoothness — Transform only to eliminate layout shifts */
 .editorial-service-item {
-  transition: background-color 300ms ease, padding-left 350ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 300ms ease, transform 350ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .editorial-service-item:hover {
   background-color: rgba(255, 255, 255, 0.015);
-  padding-left: 1.5rem !important;
+  transform: translateX(1.5rem);
+}
+
+.footer-nav-link {
+  display: inline-block;
+  transition: color 200ms ease, transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .footer-nav-link:hover {
   color: #ffffff !important;
-  padding-left: 4px !important;
+  transform: translateX(4px);
 }

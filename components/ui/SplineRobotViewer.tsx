@@ -15,17 +15,24 @@ export const SplineRobotViewer: React.FC<SplineRobotViewerProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [isInView, setIsInView] = useState(false);
+  const [hasTriggeredLoad, setHasTriggeredLoad] = useState(false);
+  const [isInViewport, setIsInViewport] = useState(false);
+  const [isTabVisible, setIsTabVisible] = useState(true);
   const [isLoaded, setIsLoaded] = useState(false);
   const appRef = useRef<any>(null);
 
-  // Lazy loading observer: Only initialize 3D WebGL context when nearing viewport
+  // Keep ref mirror for async load completion check
+  const shouldPlayRef = useRef(false);
+  shouldPlayRef.current = isInViewport && isTabVisible;
+
+  // 1. Continuous IntersectionObserver: stays connected to track viewport entrance/exit
   useEffect(() => {
     const container = containerRef.current;
     if (!container || typeof window === 'undefined') return;
 
     if (!('IntersectionObserver' in window)) {
-      setIsInView(true);
+      setHasTriggeredLoad(true);
+      setIsInViewport(true);
       return;
     }
 
@@ -33,9 +40,10 @@ export const SplineRobotViewer: React.FC<SplineRobotViewerProps> = ({
       (entries) => {
         const entry = entries[0];
         if (entry.isIntersecting) {
-          setIsInView(true);
-          // Once triggered into view, keep loaded for smooth interaction
-          observer.disconnect();
+          setHasTriggeredLoad(true);
+          setIsInViewport(true);
+        } else {
+          setIsInViewport(false);
         }
       },
       { rootMargin: '300px' }
@@ -48,9 +56,23 @@ export const SplineRobotViewer: React.FC<SplineRobotViewerProps> = ({
     };
   }, []);
 
-  // Initialize Spline Application only when visible
+  // 2. Tab visibility listener: pauses when browser tab is hidden
   useEffect(() => {
-    if (!isInView) return;
+    if (typeof document === 'undefined') return;
+
+    const handleVisibilityChange = () => {
+      setIsTabVisible(!document.hidden);
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
+
+  // 3. Lazy initialize Spline Application only when nearing viewport for the first time
+  useEffect(() => {
+    if (!hasTriggeredLoad) return;
 
     let isCancelled = false;
 
@@ -68,21 +90,37 @@ export const SplineRobotViewer: React.FC<SplineRobotViewerProps> = ({
           } catch {
             // ignore
           }
+          appRef.current = null;
         }
 
         const app = new Application(canvasRef.current);
-        appRef.current = app;
 
         await app.load(sceneUrl);
 
-        if (!isCancelled) {
-          setIsLoaded(true);
-          if (onLoad) {
-            onLoad(app);
+        if (isCancelled) {
+          try {
+            app.dispose();
+          } catch {
+            // ignore
           }
+          return;
+        }
+
+        appRef.current = app;
+        setIsLoaded(true);
+
+        // If off-screen or tab hidden by the time load finished, pause immediately
+        if (!shouldPlayRef.current && typeof app.stop === 'function') {
+          app.stop();
+        }
+
+        if (onLoad) {
+          onLoad(app);
         }
       } catch (err) {
-        console.error('Failed to load Spline scene:', err);
+        if (!isCancelled) {
+          console.error('Failed to load Spline scene:', err);
+        }
       }
     };
 
@@ -90,16 +128,51 @@ export const SplineRobotViewer: React.FC<SplineRobotViewerProps> = ({
 
     return () => {
       isCancelled = true;
-      if (appRef.current && typeof appRef.current.dispose === 'function') {
-        try {
-          appRef.current.dispose();
-        } catch {
-          // ignore cleanup errors
+      if (appRef.current) {
+        if (typeof appRef.current.stop === 'function') {
+          try {
+            appRef.current.stop();
+          } catch {
+            // ignore
+          }
+        }
+        if (typeof appRef.current.dispose === 'function') {
+          try {
+            appRef.current.dispose();
+          } catch {
+            // ignore
+          }
         }
         appRef.current = null;
       }
     };
-  }, [isInView, sceneUrl, onLoad]);
+  }, [hasTriggeredLoad, sceneUrl, onLoad]);
+
+  // 4. Play / pause render loop according to viewport and tab visibility
+  useEffect(() => {
+    const app = appRef.current;
+    if (!app || !isLoaded) return;
+
+    const shouldPlay = isInViewport && isTabVisible;
+
+    if (shouldPlay) {
+      if (typeof app.play === 'function') {
+        try {
+          app.play();
+        } catch {
+          // ignore
+        }
+      }
+    } else {
+      if (typeof app.stop === 'function') {
+        try {
+          app.stop();
+        } catch {
+          // ignore
+        }
+      }
+    }
+  }, [isInViewport, isTabVisible, isLoaded]);
 
   return (
     <div

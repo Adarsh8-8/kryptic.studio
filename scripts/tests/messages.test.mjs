@@ -23,26 +23,33 @@ function validateMessagePayload(body) {
   }
 
   // Reject unexpected fields
-  const allowedKeys = new Set(['email', 'message', 'company_url']);
+  const allowedKeys = new Set(['email', 'message', 'honeypot', 'hp_field']);
   for (const key of Object.keys(body)) {
     if (!allowedKeys.has(key)) {
-      return { isValid: false, error: `Unexpected field: ${key}` };
+      return { isValid: false, error: `Unexpected fields in request payload: ${key}` };
     }
   }
 
   // Honeypot check
-  if (typeof body.company_url === 'string' && body.company_url.trim().length > 0) {
+  const rawHp = body.honeypot || body.hp_field;
+  if (typeof rawHp === 'string' && rawHp.trim().length > 0) {
     return { isHoneypot: true };
   }
 
-  const email = typeof body.email === 'string' ? body.email.trim() : '';
-  const message = typeof body.message === 'string' ? body.message.trim() : '';
+  const rawEmail = typeof body.email === 'string' ? body.email : '';
+  const rawMessage = typeof body.message === 'string' ? body.message : '';
+
+  const email = rawEmail.replace(/[\r\n]/g, '').trim();
+  const message = rawMessage.trim();
 
   if (!email) {
     return { isValid: false, error: 'Email address is required.' };
   }
+  if (email.length > 254) {
+    return { isValid: false, error: 'Email address exceeds maximum length of 254 characters.' };
+  }
   if (!validateEmail(email)) {
-    return { isValid: false, error: 'A valid email address is required (max 254 characters).' };
+    return { isValid: false, error: 'Please provide a valid email address.' };
   }
 
   if (!message) {
@@ -52,7 +59,7 @@ function validateMessagePayload(body) {
     return { isValid: false, error: 'Message must be at least 5 characters long.' };
   }
   if (message.length > 2000) {
-    return { isValid: false, error: 'Message exceeds maximum allowed length of 2000 characters.' };
+    return { isValid: false, error: 'Message cannot exceed 2,000 characters.' };
   }
 
   return { isValid: true, sanitized: { email: email.toLowerCase(), message } };
@@ -89,8 +96,10 @@ class SlidingWindowRateLimiter {
   }
 }
 
+const COOKIE_NAME = 'ks_admin_session';
+
 function mockVerifyAdminAuth(cookies, secret) {
-  const token = cookies['admin_session'];
+  const token = cookies[COOKIE_NAME];
   if (!token) return { isAuthed: false, status: 401 };
   try {
     const decoded = Buffer.from(token, 'base64').toString('utf8');
@@ -144,7 +153,7 @@ test('Message validation: validates message length and enforces limits [5, 2000]
   const longMsg = { email: 'client@example.com', message: 'A'.repeat(2001) };
   const longRes = validateMessagePayload(longMsg);
   assert.equal(longRes.isValid, false);
-  assert.match(longRes.error, /2000 characters/);
+  assert.match(longRes.error, /2,000 characters/);
 });
 
 test('Message validation: rejects unexpected payload fields', () => {
@@ -156,14 +165,14 @@ test('Message validation: rejects unexpected payload fields', () => {
   };
   const res = validateMessagePayload(extraFields);
   assert.equal(res.isValid, false);
-  assert.match(res.error, /Unexpected field/);
+  assert.match(res.error, /Unexpected fields in request payload/);
 });
 
 test('Honeypot: detects bot field submission', () => {
   const botPayload = {
     email: 'spammer@bot.com',
     message: 'Buy cheap watches here now!',
-    company_url: 'https://spam-link.xyz',
+    honeypot: 'https://spam-link.xyz',
   };
   const res = validateMessagePayload(botPayload);
   assert.equal(res.isHoneypot, true);
@@ -206,8 +215,11 @@ test('HTML escaping: neutralizes XSS in message notification emails', () => {
   assert.ok(escapedMessage.includes('&#039;apostrophes&#039;'));
 });
 
-test('Admin Messages API: enforces 401 on unauthorized requests', () => {
+test('Admin Messages API: enforces 401 on unauthorized requests with ks_admin_session', () => {
   const secret = 'super-secure-admin-secret-key-32-chars-long';
+
+  // Real cookie name
+  assert.equal(COOKIE_NAME, 'ks_admin_session');
 
   // No cookie
   const unauthed = mockVerifyAdminAuth({}, secret);
@@ -215,15 +227,20 @@ test('Admin Messages API: enforces 401 on unauthorized requests', () => {
   assert.equal(unauthed.status, 401);
 
   // Invalid cookie token
-  const invalid = mockVerifyAdminAuth({ admin_session: 'invalid-token' }, secret);
+  const invalid = mockVerifyAdminAuth({ ks_admin_session: 'invalid-token' }, secret);
   assert.equal(invalid.isAuthed, false);
   assert.equal(invalid.status, 401);
 
-  // Valid token
+  // Wrong cookie name
+  const wrongCookie = mockVerifyAdminAuth({ admin_session: 'some-token' }, secret);
+  assert.equal(wrongCookie.isAuthed, false);
+  assert.equal(wrongCookie.status, 401);
+
+  // Valid token with correct cookie name ks_admin_session
   const payload = `admin@kryptic.studio:${Date.now()}`;
   const hmac = crypto.createHmac('sha256', secret).update(payload).digest('hex');
   const validToken = Buffer.from(`${payload}:${hmac}`).toString('base64');
-  const authed = mockVerifyAdminAuth({ admin_session: validToken }, secret);
+  const authed = mockVerifyAdminAuth({ ks_admin_session: validToken }, secret);
   assert.equal(authed.isAuthed, true);
   assert.equal(authed.status, 200);
 });

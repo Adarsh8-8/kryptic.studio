@@ -46,7 +46,24 @@ export function useLenis(enabled = true) {
     gsap.ticker.add(updateTicker);
     gsap.ticker.lagSmoothing(0);
 
+    // Keep Lenis stopped until the preloader finishes, or start immediately if skipped
+    const isPreloaderDone =
+      document.documentElement.getAttribute('data-preloader') === 'done';
+
+    const onPreloaderDone = () => {
+      lenis.start();
+      ScrollTrigger.refresh();
+    };
+
+    if (isPreloaderDone) {
+      lenis.start();
+    } else {
+      lenis.stop();
+      window.addEventListener('preloader:done', onPreloaderDone, { once: true });
+    }
+
     return () => {
+      window.removeEventListener('preloader:done', onPreloaderDone);
       gsap.ticker.remove(updateTicker);
       lenis.destroy();
       lenisRef.current = null;

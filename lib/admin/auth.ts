@@ -5,6 +5,14 @@ import crypto from 'crypto';
 const COOKIE_NAME = 'ks_admin_session';
 
 function getSessionSecret(): string {
+  if (process.env.NODE_ENV === 'production') {
+    const secret = process.env.ADMIN_SESSION_SECRET;
+    if (!secret || secret.length < 32) {
+      console.error('[AUTH CONFIG ERROR] ADMIN_SESSION_SECRET is missing or under 32 characters in production.');
+      throw new Error('ADMIN_SESSION_SECRET must be at least 32 characters in production.');
+    }
+    return secret;
+  }
   return process.env.ADMIN_SESSION_SECRET || 'kryptic-studio-secure-admin-secret-key-32chars';
 }
 
@@ -13,6 +21,14 @@ function getAdminEmail(): string {
 }
 
 function getAdminPassword(): string {
+  if (process.env.NODE_ENV === 'production') {
+    const pass = process.env.ADMIN_PASSWORD;
+    if (!pass) {
+      console.error('[AUTH CONFIG ERROR] ADMIN_PASSWORD is missing in production.');
+      throw new Error('ADMIN_PASSWORD must be configured in production.');
+    }
+    return pass;
+  }
   return process.env.ADMIN_PASSWORD || 'KrypticStudio2025!';
 }
 
@@ -62,6 +78,10 @@ export function verifyAdminToken(token: string): { valid: boolean; email?: strin
  * Verifies admin credentials during login.
  */
 export function authenticateAdminCredentials(email: string, pass: string): boolean {
+  if (process.env.NODE_ENV === 'production') {
+    // Fails closed if session secret is missing or under 32 characters
+    getSessionSecret();
+  }
   const expectedEmail = getAdminEmail();
   const expectedPassword = getAdminPassword();
 

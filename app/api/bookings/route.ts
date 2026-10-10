@@ -12,13 +12,26 @@ import {
 export async function POST(request: NextRequest) {
   try {
     const clientIp = getClientIp(request);
-    // 10 submissions per hour per IP
-    const rateCheck = checkRateLimit(`booking_submission:${clientIp}`, 10, 60 * 60);
-    if (!rateCheck.allowed) {
-      return rateLimitExceededResponse(rateCheck.retryAfterSeconds);
+    if (clientIp) {
+      // 10 submissions per hour per IP
+      const rateCheck = checkRateLimit(`booking_submission:${clientIp}`, 10, 60 * 60);
+      if (!rateCheck.allowed) {
+        return rateLimitExceededResponse(rateCheck.retryAfterSeconds);
+      }
+    } else {
+      console.warn('[Security] Client IP header missing; skipping per-IP rate limit on booking submission (fail-open).');
     }
 
     const body = await request.json();
+
+    // Per-email rate limit: 3 booking attempts per 10 minutes (lowercased, trimmed)
+    const rawEmail = typeof body.client_email === 'string' ? body.client_email.trim().toLowerCase() : '';
+    if (rawEmail) {
+      const emailRateCheck = checkRateLimit(`booking_email:${rawEmail}`, 3, 10 * 60);
+      if (!emailRateCheck.allowed) {
+        return rateLimitExceededResponse(emailRateCheck.retryAfterSeconds);
+      }
+    }
 
     const input: CreateBookingInput = {
       client_name: body.client_name,

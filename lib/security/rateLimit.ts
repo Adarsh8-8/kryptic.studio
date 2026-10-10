@@ -44,7 +44,7 @@ function cleanupExpired(windowMs: number) {
  * 2. x-real-ip: Often set reliably by Nginx/Vercel reverse proxies.
  * 3. Fallback: '127.0.0.1'.
  */
-export function getClientIp(request: NextRequest): string {
+export function getClientIp(request: NextRequest): string | null {
   const xForwardedFor = request.headers.get('x-forwarded-for');
   if (xForwardedFor) {
     const ips = xForwardedFor.split(',').map((ip) => ip.trim());
@@ -54,7 +54,7 @@ export function getClientIp(request: NextRequest): string {
   const xRealIp = request.headers.get('x-real-ip');
   if (xRealIp) return xRealIp.trim();
 
-  return '127.0.0.1';
+  return null;
 }
 
 export interface RateLimitResult {

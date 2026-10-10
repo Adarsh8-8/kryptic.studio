@@ -23,10 +23,14 @@ export async function POST(request: NextRequest) {
     }
 
     const clientIp = getClientIp(request);
-    // 5 attempts per 15 minutes per IP
-    const rateCheck = checkRateLimit(`admin_auth:${clientIp}`, 5, 15 * 60);
-    if (!rateCheck.allowed) {
-      return rateLimitExceededResponse(rateCheck.retryAfterSeconds);
+    if (clientIp) {
+      // 5 attempts per 15 minutes per IP
+      const rateCheck = checkRateLimit(`admin_auth:${clientIp}`, 5, 15 * 60);
+      if (!rateCheck.allowed) {
+        return rateLimitExceededResponse(rateCheck.retryAfterSeconds);
+      }
+    } else {
+      console.warn('[Security] Client IP header missing; skipping per-IP rate limit on admin auth (fail-open).');
     }
 
     const { email, password } = await request.json();

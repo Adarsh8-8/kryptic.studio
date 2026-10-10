@@ -5,7 +5,7 @@ import { CANVAS_CONFIG } from '@/lib/constants';
 
 const ACCENT = '#a855f7'; // match site's purple; switch to "#5eead4" for teal
 const MIN_DURATION = 3000;
-const MAX_WAIT = 12000;
+const MAX_WAIT = 10000;
 const SIZE = 180;
 const R = 86;
 const CELL_X = 9;
@@ -248,7 +248,7 @@ export default function Preloader() {
     };
 
     // Strict 10-second safety timeout
-    const SAFETY_TIMEOUT_MS = 10000;
+    const SAFETY_TIMEOUT_MS = MAX_WAIT;
 
     const tick = (now: number) => {
       const elapsed = now - start;

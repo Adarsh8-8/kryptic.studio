@@ -1,11 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyAdminRequest } from '@/lib/admin/auth';
 import { declineBookingRequest } from '@/lib/bookings/service';
+import {
+  verifySameOrigin,
+  csrfForbiddenResponse,
+} from '@/lib/security/csrf';
 
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  if (!verifySameOrigin(request)) {
+    return csrfForbiddenResponse();
+  }
+
   const isAuthed = await verifyAdminRequest(request);
   if (!isAuthed) {
     return NextResponse.json({ success: false, error: 'Unauthorized admin access.' }, { status: 401 });

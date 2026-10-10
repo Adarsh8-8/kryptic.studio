@@ -11,9 +11,17 @@ import {
   checkRateLimit,
   rateLimitExceededResponse,
 } from '@/lib/security/rateLimit';
+import {
+  verifySameOrigin,
+  csrfForbiddenResponse,
+} from '@/lib/security/csrf';
 
 export async function POST(request: NextRequest) {
   try {
+    if (!verifySameOrigin(request)) {
+      return csrfForbiddenResponse();
+    }
+
     const clientIp = getClientIp(request);
     // 5 attempts per 15 minutes per IP
     const rateCheck = checkRateLimit(`admin_auth:${clientIp}`, 5, 15 * 60);
@@ -38,7 +46,7 @@ export async function POST(request: NextRequest) {
     cookieStore.set(COOKIE_NAME, token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
+      sameSite: 'strict',
       path: '/',
       maxAge: 7 * 24 * 60 * 60, // 7 days
     });

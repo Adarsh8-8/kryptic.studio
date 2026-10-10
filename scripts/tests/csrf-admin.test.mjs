@@ -63,6 +63,18 @@ test('CSRF Origin check: accepts valid matching origin and rejects cross-site or
     verifySameOrigin({ origin: 'https://attacker.kryptic.studio', host: 'kryptic.studio' }),
     false
   );
+
+  // Missing BOTH Origin and Referer must strictly reject
+  assert.equal(
+    verifySameOrigin({ host: 'kryptic.studio' }),
+    false,
+    'Requests missing both Origin and Referer must be rejected'
+  );
+  assert.equal(
+    verifySameOrigin({}),
+    false,
+    'Requests with no headers must be rejected'
+  );
 });
 
 // -----------------------------------------------------------------------------

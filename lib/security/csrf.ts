@@ -38,11 +38,7 @@ export function verifySameOrigin(request: Request): boolean {
     }
   }
 
-  // Allow non-browser tests/calls in test environment
-  if (process.env.NODE_ENV === 'test') {
-    return true;
-  }
-
+  // Reject any request where both Origin and Referer are missing
   return false;
 }
 

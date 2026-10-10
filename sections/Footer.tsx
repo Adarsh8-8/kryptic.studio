@@ -47,8 +47,8 @@ const SOCIAL_LINKS: SocialLink[] = [
   },
   {
     name: 'Email / Direct',
-    url: `mailto:${SITE_CONFIG.contactEmail}`,
-    ariaLabel: 'Send email to Kryptic Studio',
+    url: 'https://mail.google.com/mail/?view=cm&fs=1&to=kryptic.studiosg@gmail.com',
+    ariaLabel: 'Compose email to Kryptic Studio in Gmail',
     icon: (
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
@@ -199,8 +199,8 @@ export const Footer: React.FC = () => {
                 <a
                   key={item.name}
                   href={item.url}
-                  target={item.url.startsWith('mailto:') ? undefined : '_blank'}
-                  rel={item.url.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   aria-label={item.ariaLabel}
                   className="footer-social-row"
                   style={{

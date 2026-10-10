@@ -4,6 +4,7 @@ import {
   isGoogleConfigured,
   getGoogleCredentials,
 } from './auth';
+import { escapeHtml } from '@/lib/email/resend';
 
 export interface CalendarEventResult {
   success: boolean;
@@ -128,6 +129,30 @@ export async function hasGoogleCalendarConflict(
  * NOTE: Never invents fake Meet links or mock IDs. If Google credentials are not configured
  * or event insertion fails, honestly returns success: false with the specific error.
  */
+export function buildCalendarEventPayload(booking: BookingRecord): { summary: string; description: string } {
+  const safeClientName = escapeHtml(booking.client_name);
+  const safeCompany = booking.client_company ? escapeHtml(booking.client_company) : '';
+  const safePurpose = booking.purpose ? escapeHtml(booking.purpose) : '';
+
+  const clientNote = safePurpose ? `\nTopic / Purpose:\n${safePurpose}\n` : '';
+  const description = `
+Client: ${safeClientName}
+Email: ${booking.client_email}
+${safeCompany ? `Company: ${safeCompany}` : ''}
+Booking Reference: ${booking.booking_reference}
+Duration: ${booking.duration_minutes} minutes
+Client Timezone: ${booking.timezone}
+${clientNote}
+---
+Scheduled via Kryptic.studio Operations Portal.
+  `.trim();
+
+  return {
+    summary: `Kryptic.studio Session - ${safeClientName}`,
+    description,
+  };
+}
+
 export async function createGoogleCalendarEvent(
   booking: BookingRecord
 ): Promise<CalendarEventResult> {
@@ -142,22 +167,11 @@ export async function createGoogleCalendarEvent(
   }
 
   try {
-    const clientNote = booking.purpose ? `\nTopic / Purpose:\n${booking.purpose}\n` : '';
-    const descriptionText = `
-Client: ${booking.client_name}
-Email: ${booking.client_email}
-${booking.client_company ? `Company: ${booking.client_company}` : ''}
-Booking Reference: ${booking.booking_reference}
-Duration: ${booking.duration_minutes} minutes
-Client Timezone: ${booking.timezone}
-${clientNote}
----
-Scheduled via Kryptic.studio Operations Portal.
-    `.trim();
+    const { summary, description } = buildCalendarEventPayload(booking);
 
     const requestBody = {
-      summary: `Kryptic.studio Session - ${booking.client_name}`,
-      description: descriptionText,
+      summary,
+      description,
       start: {
         dateTime: booking.start_time,
         timeZone: booking.timezone || 'UTC',

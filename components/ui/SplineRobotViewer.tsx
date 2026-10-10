@@ -16,35 +16,61 @@ export const SplineRobotViewer: React.FC<SplineRobotViewerProps> = ({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [hasTriggeredLoad, setHasTriggeredLoad] = useState(false);
-  const [isInViewport, setIsInViewport] = useState(false);
-  const [isTabVisible, setIsTabVisible] = useState(true);
+  const [isInView, setIsInView] = useState(false);
+  const isInViewRef = useRef(false);
   const [isLoaded, setIsLoaded] = useState(false);
+  const isLoadedRef = useRef(false);
   const appRef = useRef<any>(null);
 
-  // Keep ref mirror for async load completion check
-  const shouldPlayRef = useRef(false);
-  shouldPlayRef.current = isInViewport && isTabVisible;
+  // Helper to coordinate play/stop based on current in-view state and tab visibility
+  const updatePlayback = (inView: boolean, tabVisible: boolean) => {
+    const app = appRef.current;
+    if (!app || !isLoadedRef.current) return;
 
-  // 1. Continuous IntersectionObserver: stays connected to track viewport entrance/exit
+    if (inView && tabVisible) {
+      if (typeof app.play === 'function') {
+        try {
+          app.play();
+        } catch {
+          // ignore
+        }
+      }
+    } else {
+      if (typeof app.stop === 'function') {
+        try {
+          app.stop();
+        } catch {
+          // ignore
+        }
+      }
+    }
+  };
+
+  // 1. Continuous IntersectionObserver: tracks whether viewer is in view
   useEffect(() => {
     const container = containerRef.current;
     if (!container || typeof window === 'undefined') return;
 
     if (!('IntersectionObserver' in window)) {
+      isInViewRef.current = true;
+      setIsInView(true);
       setHasTriggeredLoad(true);
-      setIsInViewport(true);
       return;
     }
 
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
-        if (entry.isIntersecting) {
+        const inView = Boolean(entry.isIntersecting);
+        isInViewRef.current = inView;
+        setIsInView(inView);
+
+        if (inView) {
           setHasTriggeredLoad(true);
-          setIsInViewport(true);
-        } else {
-          setIsInViewport(false);
         }
+
+        const isTabVisible = typeof document !== 'undefined' && !document.hidden;
+        updatePlayback(inView, isTabVisible);
       },
       { rootMargin: '300px' }
     );
@@ -56,12 +82,15 @@ export const SplineRobotViewer: React.FC<SplineRobotViewerProps> = ({
     };
   }, []);
 
-  // 2. Tab visibility listener: pauses when browser tab is hidden
+  // 2. Tab visibility listener: calls play() ONLY when tab is visible AND viewer is in view
   useEffect(() => {
     if (typeof document === 'undefined') return;
 
     const handleVisibilityChange = () => {
-      setIsTabVisible(!document.hidden);
+      const isTabVisible = !document.hidden;
+      // Crucial: Only play if tab is visible AND the viewer is in view (isInView).
+      // If tab is hidden OR viewer is off-screen, keep render loop stopped.
+      updatePlayback(isInViewRef.current, isTabVisible);
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -107,12 +136,12 @@ export const SplineRobotViewer: React.FC<SplineRobotViewerProps> = ({
         }
 
         appRef.current = app;
+        isLoadedRef.current = true;
         setIsLoaded(true);
 
-        // If off-screen or tab hidden by the time load finished, pause immediately
-        if (!shouldPlayRef.current && typeof app.stop === 'function') {
-          app.stop();
-        }
+        // Check if visible and in view at the moment loading completed
+        const isTabVisible = typeof document !== 'undefined' && !document.hidden;
+        updatePlayback(isInViewRef.current, isTabVisible);
 
         if (onLoad) {
           onLoad(app);
@@ -145,34 +174,9 @@ export const SplineRobotViewer: React.FC<SplineRobotViewerProps> = ({
         }
         appRef.current = null;
       }
+      isLoadedRef.current = false;
     };
   }, [hasTriggeredLoad, sceneUrl, onLoad]);
-
-  // 4. Play / pause render loop according to viewport and tab visibility
-  useEffect(() => {
-    const app = appRef.current;
-    if (!app || !isLoaded) return;
-
-    const shouldPlay = isInViewport && isTabVisible;
-
-    if (shouldPlay) {
-      if (typeof app.play === 'function') {
-        try {
-          app.play();
-        } catch {
-          // ignore
-        }
-      }
-    } else {
-      if (typeof app.stop === 'function') {
-        try {
-          app.stop();
-        } catch {
-          // ignore
-        }
-      }
-    }
-  }, [isInViewport, isTabVisible, isLoaded]);
 
   return (
     <div

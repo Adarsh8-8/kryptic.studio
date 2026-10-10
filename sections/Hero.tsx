@@ -385,7 +385,7 @@ export const Hero: React.FC = () => {
             <video
               ref={cinemaVideoRef}
               src="/back cinema.mp4"
-              poster="/eye.png"
+              poster="/eye.webp"
               muted
               playsInline
               loop
@@ -397,7 +397,7 @@ export const Hero: React.FC = () => {
 
             {/* Eye Image Idle Preview & Poster Fallback */}
             <Image
-              src="/eye.png"
+              src="/eye.webp"
               alt="Cinematic Vision Eye Preview"
               fill
               priority

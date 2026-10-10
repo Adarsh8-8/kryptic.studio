@@ -382,7 +382,7 @@ export const Hero: React.FC = () => {
             <video
               ref={cinemaVideoRef}
               src="/back cinema.mp4"
-              poster="/images/hero/poster-cinema.jpg"
+              poster="/eye.png"
               muted
               playsInline
               loop
@@ -390,6 +390,21 @@ export const Hero: React.FC = () => {
               onLoadedMetadata={handleVideoLoadedMetadata}
               disablePictureInPicture
               controls={false}
+            />
+
+            {/* Eye Image Idle Preview & Poster Fallback */}
+            <Image
+              src="/eye.png"
+              alt="Cinematic Vision Eye Preview"
+              fill
+              priority
+              sizes="(max-width: 1024px) 220px, 340px"
+              className="cinema-poster-img"
+              style={{
+                objectFit: 'cover',
+                pointerEvents: 'none',
+                transition: 'opacity 350ms cubic-bezier(0.16, 1, 0.3, 1)',
+              }}
             />
 
             <div

@@ -363,6 +363,10 @@ html.lenis, html.lenis body {
   opacity: 1;
 }
 
+.hero-panel:hover .cinema-poster-img {
+  opacity: 0;
+}
+
 /* Service & Footer Hover Smoothness — Transform only to eliminate layout shifts */
 .editorial-service-item {
   transition: background-color 300ms ease, transform 350ms cubic-bezier(0.16, 1, 0.3, 1);

@@ -165,7 +165,7 @@ To obtain `GOOGLE_REFRESH_TOKEN` quickly via OAuth Playground:
 7. Target calendar ID (optional — defaults to primary calendar):
    ```env
    # Optional: only specify if using a custom/secondary calendar
-   # GOOGLE_CALENDAR_ID=your-calendar-id@group.calendar.google.com
+   # GOOGLE_CALENDAR_ID=your-google-calendar-id-here
    ```
 
 ### Step 4.5: Google Meet & Owner Reminders Verification

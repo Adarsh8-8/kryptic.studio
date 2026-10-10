@@ -141,7 +141,7 @@ OWNER_EMAIL=your-personal-or-studio-email@gmail.com
 3. Name: `Kryptic Studio Web Server`.
 4. Authorized redirect URIs:
    - `https://developers.google.com/oauthplayground` (useful for 1-click token generation)
-   - `http://localhost:3000/api/auth/google/callback` (optional)
+   - `https://your-site-name.netlify.app/api/auth/google/callback` (optional)
 5. Save your **Client ID** and **Client Secret**:
    ```env
    GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
@@ -223,7 +223,7 @@ ADMIN_SESSION_SECRET=kryptic_admin_session_hmac_secret_at_least_32_chars
    ```bash
    npm run dev
    ```
-2. Open [http://localhost:3000/book](http://localhost:3000/book).
+2. Open `/book` in your browser.
 3. Select a date, time, and click **Continue**.
 4. Enter test details:
    - Purpose: "Brand Identity & CGI Commercial"
@@ -232,7 +232,7 @@ ADMIN_SESSION_SECRET=kryptic_admin_session_hmac_secret_at_least_32_chars
    - Email: "alex@example.com"
 5. Click **Confirm Meeting**.
 6. The request will be submitted to the database with status `pending`, and an owner notification will be triggered.
-7. Open [http://localhost:3000/admin](http://localhost:3000/admin).
+7. Open `/admin` in your browser.
 8. Log in with your configured `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
 9. The pending request will appear with full details.
 10. Click **Accept**:

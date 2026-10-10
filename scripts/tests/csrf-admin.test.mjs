@@ -48,7 +48,7 @@ test('CSRF Origin check: accepts valid matching origin and rejects cross-site or
 
   // Matching origin (local dev with port)
   assert.equal(
-    verifySameOrigin({ origin: 'http://localhost:3000', host: 'localhost:3000' }),
+    verifySameOrigin({ origin: 'http://127.0.0.1:8080', host: '127.0.0.1:8080' }),
     true
   );
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { CANVAS_CONFIG } from '@/lib/constants';
 
 const ACCENT = '#a855f7'; // match site's purple; switch to "#5eead4" for teal
 const MIN_DURATION = 3000;
@@ -148,9 +149,9 @@ export default function Preloader() {
 
     const preloadFrameAndStore = (index: number): Promise<void> => {
       return new Promise((resolve) => {
-        const pad = String(index + 1).padStart(3, '0');
+        const pad = String(index + 1).padStart(CANVAS_CONFIG.padLength, '0');
         const img = new Image();
-        img.src = `/frames/ezgif-frame-${pad}.png`;
+        img.src = `${CANVAS_CONFIG.framesPath}/${CANVAS_CONFIG.filePrefix}${pad}${CANVAS_CONFIG.fileExtension}`;
         img.onload = () => {
           preloadedMap.set(index, img);
           if (typeof img.decode === 'function') {

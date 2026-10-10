@@ -8,6 +8,7 @@ import { CINEMATIC_FEATURES } from '@/data/features';
 import { FeatureContent } from './FeatureContent';
 import { HeroFrameManager } from '@/lib/canvas/HeroFrameManager';
 import { KsLogo } from '@/components/ui/KsLogo';
+import { CANVAS_CONFIG } from '@/lib/constants';
 
 const NATURAL_WIDTH = 1920;
 const NATURAL_HEIGHT = 1080;
@@ -105,10 +106,10 @@ export const CinematicExperience: React.FC = () => {
     // Initialize progressive frame manager for the 262 PNG frames
     const manager = new HeroFrameManager({
       totalFrames: TOTAL_FRAMES,
-      basePath: '/frames',
-      filePrefix: 'ezgif-frame-',
-      fileExtension: '.png',
-      padLength: 3,
+      basePath: CANVAS_CONFIG.framesPath,
+      filePrefix: CANVAS_CONFIG.filePrefix,
+      fileExtension: CANVAS_CONFIG.fileExtension,
+      padLength: CANVAS_CONFIG.padLength,
       cacheLimit: 20,
       onInitialFrameReady: () => {
         drawFrame(0);

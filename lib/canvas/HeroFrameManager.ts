@@ -49,7 +49,7 @@ export class HeroFrameManager {
     this.totalFrames = options.totalFrames ?? 262;
     this.basePath = options.basePath ?? '/frames';
     this.filePrefix = options.filePrefix ?? 'ezgif-frame-';
-    this.fileExtension = options.fileExtension ?? '.png';
+    this.fileExtension = options.fileExtension ?? '.webp';
     this.padLength = options.padLength ?? 3;
     this.cacheLimit = options.cacheLimit ?? DEFAULT_CACHE_LIMIT;
     this.onInitialFrameReady = options.onInitialFrameReady;

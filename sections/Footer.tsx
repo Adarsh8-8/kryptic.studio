@@ -1,9 +1,14 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useRef } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { SITE_CONFIG, NAV_LINKS } from '@/lib/constants';
 import { KsLogo } from '@/components/ui/KsLogo';
+
+const MessageModal = dynamic(() => import('@/components/contact/MessageModal'), {
+  ssr: false,
+});
 
 interface SocialLink {
   name: string;
@@ -69,6 +74,9 @@ const SOCIAL_LINKS: SocialLink[] = [
 ];
 
 export const Footer: React.FC = () => {
+  const [isMessageModalOpen, setIsMessageModalOpen] = useState(false);
+  const commissionPillRef = useRef<HTMLButtonElement>(null);
+
   return (
     <footer
       id="about"
@@ -273,11 +281,16 @@ export const Footer: React.FC = () => {
               <div>Global Commissions</div>
               <div>Worldwide Production</div>
 
-              {/* Direct email pill / badge matching reference */}
+              {/* Direct email pill / badge opening message modal */}
               <div style={{ marginTop: '0.75rem' }}>
-                <a
-                  href={`mailto:${SITE_CONFIG.contactEmail}`}
+                <button
+                  ref={commissionPillRef}
+                  type="button"
+                  onClick={() => setIsMessageModalOpen(true)}
                   className="footer-commission-pill"
+                  aria-haspopup="dialog"
+                  aria-expanded={isMessageModalOpen}
+                  aria-label={`Open direct message modal for ${SITE_CONFIG.contactEmail}`}
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -287,7 +300,7 @@ export const Footer: React.FC = () => {
                     backgroundColor: 'rgba(168, 85, 247, 0.06)',
                     border: '1px solid rgba(192, 132, 252, 0.35)',
                     color: '#c084fc',
-                    textDecoration: 'none',
+                    cursor: 'pointer',
                     fontFamily: 'var(--font-mono)',
                     fontSize: '0.78rem',
                     letterSpacing: '0.04em',
@@ -309,7 +322,7 @@ export const Footer: React.FC = () => {
                     <polyline points="22,6 12,13 2,6" />
                   </svg>
                   <span>{SITE_CONFIG.contactEmail}</span>
-                </a>
+                </button>
               </div>
             </div>
           </div>
@@ -422,6 +435,14 @@ export const Footer: React.FC = () => {
           }
         }
       `}</style>
+
+      {isMessageModalOpen && (
+        <MessageModal
+          isOpen={isMessageModalOpen}
+          onClose={() => setIsMessageModalOpen(false)}
+          triggerRef={commissionPillRef}
+        />
+      )}
     </footer>
   );
 };
